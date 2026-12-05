@@ -1,1 +1,221 @@
-﻿<h1>Servicio Técnico Colipi - Sitio en construcción</h1>
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0331A2">
+  <meta name="description" content="Servicio técnico de máquinas de coser en Ramón de la Cerda 452, local 2. Limache, Valparaíso V Región, Chile. Reparaciones, mantenciones, repuestos y equipos.">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Servicio Técnico Colipi | Máquinas de coser en Limache">
+  <meta property="og:description" content="15 años de experiencia en reparación y mantención de máquinas de coser en Limache.">
+  <!-- seo-publico:inicio -->
+  <!-- seo-publico:fin -->
+  <title>Servicio Técnico Colipi | Máquinas de coser en Limache</title>
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icono-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Servicio Técnico Colipi","image":"img/local-fachada.jpeg","telephone":["+56961411544","+56949201957"],"address":{"@type":"PostalAddress","streetAddress":"Ramón de la Cerda 452, local 2","addressLocality":"Limache","addressRegion":"Valparaíso","addressCountry":"CL"}}</script>
+</head>
+<body>
+  <a class="salto" href="#contenido">Saltar al contenido</a>
+  <header class="cabecera">
+    <div class="contenedor cabecera-interior">
+      <a class="marca" href="./" aria-label="Servicio Técnico Colipi, inicio"><img src="img/logo.png" width="176" height="180" alt=""></a>
+      <nav class="navegacion" aria-label="Navegación principal">
+        <a href="#inicio">Inicio</a>
+        <a href="#catalogo">Catálogo</a>
+        <a href="#nuestro-local">Nuestro local</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+      <input id="buscar" type="search" aria-label="Buscar en el catálogo" placeholder="Buscar">
+      <button id="abrir-cotizador" class="boton boton-cotizar" type="button" aria-haspopup="dialog" aria-controls="cotizador">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.1a2 2 0 0 0 1.9-1.5L21 7H5.9"/>
+          <circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>
+        </svg>
+        <span class="solo-lectura">Cotizar. Artículos en la cotización</span>
+        <span id="cantidad">0</span>
+      </button>
+      <span id="aviso-cotizador" class="solo-lectura" role="status"></span>
+    </div>
+  </header>
+  <main id="contenido">
+    <section class="portada" id="inicio">
+      <div class="contenedor portada-interior">
+        <p class="sobrelinea">15 años de experiencia en Limache</p>
+        <h1>Servicio técnico de máquinas de coser</h1>
+        <p>Reparamos y mantenemos máquinas de coser. Encuentra repuestos, accesorios y equipos para tu taller.</p>
+        <div class="acciones"><a class="boton boton-dorado" href="#catalogo">Ver catálogo</a><a class="boton boton-borde" href="#contacto">Visitar el taller</a></div>
+      </div>
+    </section>
+    <section class="contenedor seccion" id="catalogo" aria-labelledby="titulo-catalogo">
+      <h2 class="titulo-seccion" id="titulo-catalogo">Catálogo</h2>
+      <nav class="filtros" id="filtros" aria-label="Categorías del catálogo"></nav>
+      <p id="estado-catalogo" role="status">Cargando catálogo…</p>
+      <button id="reintentar" class="boton boton-azul" type="button" hidden>Reintentar</button>
+      <div class="grilla" id="productos"></div>
+      <nav class="catalogo-pie" id="paginacion-catalogo" aria-label="Páginas del catálogo" hidden>
+        <p id="progreso-catalogo" role="status"></p>
+        <div class="catalogo-controles">
+          <button class="boton boton-claro" id="pagina-anterior" type="button" aria-controls="productos"><span aria-hidden="true">←</span> Anterior</button>
+          <button class="boton boton-claro" id="pagina-siguiente" type="button" aria-controls="productos">Siguiente <span aria-hidden="true">→</span></button>
+        </div>
+      </nav>
+      <section class="panel brother" id="brother" aria-labelledby="titulo-brother" hidden>
+        <div class="revista-cabecera">
+          <h3 id="titulo-brother">Catálogo Brother a pedido</h3>
+          <a class="boton boton-whatsapp" href="https://wa.me/56961411544" id="consultar-brother">Consultar por WhatsApp</a>
+        </div>
+        <div id="hoja-brother"></div>
+        <nav class="revista-navegacion" aria-label="Hojas del catálogo Brother">
+          <button class="boton boton-claro" id="brother-anterior" type="button" aria-controls="hoja-brother">← Anterior</button>
+          <p id="progreso-brother" role="status"></p>
+          <button class="boton boton-claro" id="brother-siguiente" type="button" aria-controls="hoja-brother">Siguiente →</button>
+        </nav>
+      </section>
+      <noscript>Activa JavaScript para consultar el catálogo.</noscript>
+    </section>
+    <div class="local-y-contacto">
+      <section class="contenedor seccion visita" id="nuestro-local" aria-labelledby="titulo-local">
+        <div class="visita-encabezado">
+          <h2 class="titulo-seccion" id="titulo-local">Conoce nuestro taller</h2>
+          <p>Ramón de la Cerda 452, local 2<br>Limache, Valparaíso V Región, Chile</p>
+        </div>
+        <div class="galeria">
+          <button class="foto-ampliable galeria-fachada" type="button" aria-label="Ampliar foto de la fachada" aria-haspopup="dialog">
+            <img src="img/local-fachada.jpeg" loading="lazy" width="983" height="1280" alt="Fachada de Servicio Técnico Colipi en Limache">
+          </button>
+          <button class="foto-ampliable" type="button" aria-label="Ampliar foto de la máquina abierta" aria-haspopup="dialog">
+            <img src="img/local-2.jpeg" loading="lazy" width="400" height="300" alt="Máquina de coser abierta para reparación">
+          </button>
+          <button class="foto-ampliable" type="button" aria-label="Ampliar foto de la reparación" aria-haspopup="dialog">
+            <img src="img/local-3.jpeg" loading="lazy" width="400" height="300" alt="Trabajo de reparación en una máquina de coser">
+          </button>
+          <button class="foto-ampliable" type="button" aria-label="Ampliar foto de las máquinas del taller" aria-haspopup="dialog">
+            <img src="img/local-4.jpeg" loading="lazy" width="400" height="300" alt="Máquinas de coser del taller">
+          </button>
+        </div>
+      </section>
+      <section class="contenedor marcas-seccion" aria-labelledby="titulo-marcas">
+        <div class="marcas-encabezado">
+          <h2 id="titulo-marcas">Marcas que atendemos</h2>
+          <button class="boton boton-claro marcas-pausa" id="marcas-pausa" type="button" aria-controls="marcas-ventana" hidden>Pausar</button>
+        </div>
+        <div class="marcas-ventana" id="marcas-ventana" tabindex="0" role="region" aria-labelledby="titulo-marcas">
+          <div class="marcas-pista">
+            <ul class="marcas" role="list">
+              <li class="marca-brother"><img src="img/marca-brother.png" alt="Brother" loading="lazy"></li>
+              <li><img src="img/marca-juki.svg" alt="Juki" loading="lazy"></li>
+              <li><img src="img/marca-singer.svg" alt="Singer" loading="lazy"></li>
+              <li><img src="img/marca-jack.png" alt="Jack" loading="lazy"></li>
+              <li><img src="img/marca-siruba.svg" alt="Siruba" loading="lazy"></li>
+              <li><img src="img/marca-typical.png" alt="Typical" loading="lazy"></li>
+              <li>Kansew Special</li>
+              <li><img src="img/marca-yamato.png" alt="Yamato" loading="lazy"></li>
+              <li>Zoje</li>
+              <li><img src="img/marca-toyota.jpeg" alt="Toyota" loading="lazy"></li>
+              <li><img src="img/marca-pegasus.png" alt="Pegasus" loading="lazy"></li>
+              <li><img src="img/marca-janome.png" alt="Janome" loading="lazy"></li>
+              <li><img src="img/marca-pfaff.svg" alt="Pfaff" loading="lazy"></li>
+              <li><img src="img/marca-bernina.svg" alt="Bernina" loading="lazy"></li>
+              <li>Gemsy</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <div class="contenedor seccion dos-columnas">
+        <section id="contacto">
+          <h2 class="titulo-seccion">Visítanos en Limache</h2>
+          <address>Ramón de la Cerda 452, local 2<br>Limache, Valparaíso V Región, Chile</address>
+          <div class="acciones">
+            <a class="boton boton-whatsapp" href="https://wa.me/56961411544" aria-label="WhatsApp +56 9 6141 1544">+56 9 6141 1544</a>
+            <a class="boton boton-whatsapp" href="https://wa.me/56949201957" aria-label="WhatsApp +56 9 4920 1957">+56 9 4920 1957</a>
+          </div>
+          <h3>Horarios del taller</h3>
+          <dl id="horarios"></dl>
+          <details id="ubicacion"><summary>Ver video de ubicación</summary><video controls preload="none" playsinline aria-label="Video de ubicación del taller"></video></details>
+        </section>
+        <section aria-labelledby="titulo-faq">
+          <h2 class="titulo-seccion" id="titulo-faq">Preguntas frecuentes</h2>
+          <details><summary>¿Qué garantía tiene una reparación?</summary><p>Las reparaciones tienen 15 días de garantía.</p></details>
+          <details><summary>¿Qué garantía tienen los repuestos nuevos?</summary><p>Los repuestos nuevos tienen 6 meses de garantía.</p></details>
+          <details><summary>¿Cómo cotizo una mantención o reparación?</summary><p>Envía por WhatsApp la marca, el modelo y una descripción de la falla. Si tienes una foto de la máquina, puedes incluirla en el mensaje.</p></details>
+          <details><summary>¿Cómo consulto por un equipo Brother a pedido?</summary><p>Envíanos el modelo que buscas para confirmar precio y plazo con el taller.</p></details>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <div class="contenedor pie">
+      <div class="pie-contenido">
+        <section aria-labelledby="pie-taller">
+          <h2 id="pie-taller">Servicio Técnico Colipi</h2>
+          <address>Ramón de la Cerda 452, local 2<br>Limache, Valparaíso V Región, Chile</address>
+          <p>15 años de experiencia</p>
+        </section>
+        <section aria-labelledby="pie-garantias">
+          <h2 id="pie-garantias">Garantías</h2>
+          <ul>
+            <li><strong>15 días</strong> en reparaciones</li>
+            <li><strong>6 meses</strong> en repuestos nuevos</li>
+          </ul>
+        </section>
+        <section aria-labelledby="pie-contacto">
+          <h2 id="pie-contacto">WhatsApp del taller</h2>
+          <div class="pie-contactos">
+            <a class="boton boton-whatsapp" href="https://wa.me/56961411544" aria-label="WhatsApp +56 9 6141 1544">+56 9 6141 1544</a>
+            <a class="boton boton-whatsapp" href="https://wa.me/56949201957" aria-label="WhatsApp +56 9 4920 1957">+56 9 4920 1957</a>
+          </div>
+          <nav id="redes" aria-label="Redes sociales" hidden></nav>
+        </section>
+      </div>
+      <div class="pie-legal">
+        <details><summary>Política de privacidad</summary><p>El cotizador guarda tu selección en este dispositivo. Al abrir WhatsApp, tú decides si envías la consulta. El sitio no utiliza cookies de rastreo publicitario.</p></details>
+        <details><summary>Condiciones de servicio y garantía</summary><p>Los importes del cotizador son estimados. Confirma el precio y la disponibilidad con el taller. Las reparaciones tienen 15 días de garantía y los repuestos nuevos, 6 meses.</p></details>
+        <small>Identidad digital por <strong>LGF Soluciones</strong></small>
+      </div>
+    </div>
+  </footer>
+  <dialog id="cotizador" aria-labelledby="titulo-cotizador">
+    <div class="cotizador-cabecera"><h2 id="titulo-cotizador">Tu cotización</h2><form method="dialog"><button class="boton boton-claro" type="submit" aria-label="Cerrar cotizador">Cerrar</button></form></div>
+    <div id="seleccion"></div>
+    <p id="total" aria-live="polite"></p>
+    <div id="enviar" class="acciones"></div>
+  </dialog>
+  <dialog id="visor-foto" aria-labelledby="titulo-foto">
+    <div class="visor-cabecera">
+      <h2 id="titulo-foto">Foto ampliada</h2>
+      <form method="dialog"><button class="boton boton-claro" type="submit" autofocus>Cerrar</button></form>
+    </div>
+    <div class="visor-area" id="visor-area" tabindex="0" role="region" aria-label="Foto desplazable al ampliar">
+      <img id="foto-ampliada" alt="" referrerpolicy="no-referrer">
+      <p id="error-foto" role="status" hidden>No se pudo cargar la foto.</p>
+    </div>
+    <div class="visor-controles">
+      <button class="boton boton-claro" id="zoom-menos" type="button" aria-label="Reducir zoom">−</button>
+      <output id="nivel-zoom" aria-live="polite">100 %</output>
+      <button class="boton boton-claro" id="zoom-mas" type="button" aria-label="Aumentar zoom">+</button>
+    </div>
+  </dialog>
+  <script type="module">
+    const ventana = document.getElementById('marcas-ventana');
+    const pista = ventana.querySelector('.marcas-pista');
+    const control = document.getElementById('marcas-pausa');
+    const copia = pista.firstElementChild.cloneNode(true);
+
+    copia.classList.add('marcas-copia');
+    copia.setAttribute('aria-hidden', 'true');
+    pista.append(copia);
+    ventana.classList.add('marcas-en-movimiento');
+    control.hidden = false;
+
+    control.addEventListener('click', () => {
+      const pausado = ventana.classList.toggle('marcas-pausadas');
+      control.textContent = pausado ? 'Reanudar' : 'Pausar';
+    });
+  </script>
+</body>
+</html>
