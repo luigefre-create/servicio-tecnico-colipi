@@ -1,4 +1,4 @@
-const VERSION = 'colipi-v12';
+const VERSION = 'colipi-v20';
 const ARCHIVOS = ['./index.html', './styles.css', './catalogo.js', './config.js', './app.js',
   './manifest.webmanifest', './img/logo.jpeg', './img/local-fachada.jpeg', './img/local-4.jpeg', './img/icono.svg',
   './img/icono-192.png', './img/icono-512.png', './img/logo.png', './img/whatsapp.svg'];

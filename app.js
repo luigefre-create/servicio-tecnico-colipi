@@ -392,4 +392,12 @@ porId('abrir-cotizador').addEventListener('click', () => {
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
   .catch(error => console.warn('No se pudo activar el modo sin conexión', error));
+const cabecera = document.querySelector('.cabecera');
+function actualizarFondoCabecera() {
+  cabecera.classList.toggle('cabecera-desplazada', window.scrollY > 16);
+}
+window.addEventListener('scroll', actualizarFondoCabecera, { passive: true });
+window.addEventListener('pageshow', actualizarFondoCabecera);
+actualizarFondoCabecera();
+
 actualizarCatalogo();

@@ -20,6 +20,11 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Servicio Técnico Colipi","image":"img/local-fachada.jpeg","telephone":["+56961411544","+56949201957"],"address":{"@type":"PostalAddress","streetAddress":"Ramón de la Cerda 452, local 2","addressLocality":"Limache","addressRegion":"Valparaíso","addressCountry":"CL"}}</script>
 </head>
 <body>
+  <svg class="filtros-logo" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="logo-sin-blanco" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -5.33 -5.33 -5.33 16 0"/>
+    </filter>
+  </svg>
   <a class="salto" href="#contenido">Saltar al contenido</a>
   <header class="cabecera">
     <div class="contenedor cabecera-interior">
@@ -51,34 +56,34 @@
         <div class="acciones"><a class="boton boton-dorado" href="#catalogo">Ver catálogo</a><a class="boton boton-borde" href="#contacto">Visitar el taller</a></div>
       </div>
     </section>
-    <section class="contenedor seccion" id="catalogo" aria-labelledby="titulo-catalogo">
-      <h2 class="titulo-seccion" id="titulo-catalogo">Catálogo</h2>
-      <nav class="filtros" id="filtros" aria-label="Categorías del catálogo"></nav>
-      <p id="estado-catalogo" role="status">Cargando catálogo…</p>
-      <button id="reintentar" class="boton boton-azul" type="button" hidden>Reintentar</button>
-      <div class="grilla" id="productos"></div>
-      <nav class="catalogo-pie" id="paginacion-catalogo" aria-label="Páginas del catálogo" hidden>
-        <p id="progreso-catalogo" role="status"></p>
-        <div class="catalogo-controles">
-          <button class="boton boton-claro" id="pagina-anterior" type="button" aria-controls="productos"><span aria-hidden="true">←</span> Anterior</button>
-          <button class="boton boton-claro" id="pagina-siguiente" type="button" aria-controls="productos">Siguiente <span aria-hidden="true">→</span></button>
-        </div>
-      </nav>
-      <section class="panel brother" id="brother" aria-labelledby="titulo-brother" hidden>
-        <div class="revista-cabecera">
-          <h3 id="titulo-brother">Catálogo Brother a pedido</h3>
-          <a class="boton boton-whatsapp" href="https://wa.me/56961411544" id="consultar-brother">Consultar por WhatsApp</a>
-        </div>
-        <div id="hoja-brother"></div>
-        <nav class="revista-navegacion" aria-label="Hojas del catálogo Brother">
-          <button class="boton boton-claro" id="brother-anterior" type="button" aria-controls="hoja-brother">← Anterior</button>
-          <p id="progreso-brother" role="status"></p>
-          <button class="boton boton-claro" id="brother-siguiente" type="button" aria-controls="hoja-brother">Siguiente →</button>
+    <div class="zona-contenido">
+      <section class="contenedor seccion" id="catalogo" aria-labelledby="titulo-catalogo">
+        <h2 class="titulo-seccion" id="titulo-catalogo">Catálogo</h2>
+        <nav class="filtros" id="filtros" aria-label="Categorías del catálogo"></nav>
+        <p id="estado-catalogo" role="status">Cargando catálogo…</p>
+        <button id="reintentar" class="boton boton-azul" type="button" hidden>Reintentar</button>
+        <div class="grilla" id="productos"></div>
+        <nav class="catalogo-pie" id="paginacion-catalogo" aria-label="Páginas del catálogo" hidden>
+          <p id="progreso-catalogo" role="status"></p>
+          <div class="catalogo-controles">
+            <button class="boton boton-claro" id="pagina-anterior" type="button" aria-controls="productos"><span aria-hidden="true">←</span> Anterior</button>
+            <button class="boton boton-claro" id="pagina-siguiente" type="button" aria-controls="productos">Siguiente <span aria-hidden="true">→</span></button>
+          </div>
         </nav>
+        <section class="panel brother" id="brother" aria-labelledby="titulo-brother" hidden>
+          <div class="revista-cabecera">
+            <h3 id="titulo-brother">Catálogo Brother a pedido</h3>
+            <a class="boton boton-whatsapp" href="https://wa.me/56961411544" id="consultar-brother">Consultar por WhatsApp</a>
+          </div>
+          <div id="hoja-brother"></div>
+          <nav class="revista-navegacion" aria-label="Hojas del catálogo Brother">
+            <button class="boton boton-claro" id="brother-anterior" type="button" aria-controls="hoja-brother">← Anterior</button>
+            <p id="progreso-brother" role="status"></p>
+            <button class="boton boton-claro" id="brother-siguiente" type="button" aria-controls="hoja-brother">Siguiente →</button>
+          </nav>
+        </section>
+        <noscript>Activa JavaScript para consultar el catálogo.</noscript>
       </section>
-      <noscript>Activa JavaScript para consultar el catálogo.</noscript>
-    </section>
-    <div class="local-y-contacto">
       <section class="contenedor seccion visita" id="nuestro-local" aria-labelledby="titulo-local">
         <div class="visita-encabezado">
           <h2 class="titulo-seccion" id="titulo-local">Conoce nuestro taller</h2>
@@ -175,7 +180,7 @@
       <div class="pie-legal">
         <details><summary>Política de privacidad</summary><p>El cotizador guarda tu selección en este dispositivo. Al abrir WhatsApp, tú decides si envías la consulta. El sitio no utiliza cookies de rastreo publicitario.</p></details>
         <details><summary>Condiciones de servicio y garantía</summary><p>Los importes del cotizador son estimados. Confirma el precio y la disponibilidad con el taller. Las reparaciones tienen 15 días de garantía y los repuestos nuevos, 6 meses.</p></details>
-        <small>Identidad digital por <strong>LGF Soluciones</strong></small>
+        <small>Identidad digital por <a class="credito-lgf" href="https://lgfsoluciones.com">LGF Soluciones.com</a></small>
       </div>
     </div>
   </footer>
