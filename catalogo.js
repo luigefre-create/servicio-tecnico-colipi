@@ -1,4 +1,8 @@
+import { negocio } from './config.js';
+
 export const categorias = ['Todos', 'Servicios Técnicos', 'Repuestos', 'Accesorios', 'Equipos Nuevos', 'Brother (A Pedido)'];
+export const encabezadoCodigo = 'Codigo_Interno';
+export const codigoProductoValido = codigo => /^[A-Z]{3}-\d{1,28}$/.test(codigo);
 const columnas = ['ID', 'Categoria', 'Nombre', 'Descripcion', 'Precio', 'Stock', 'Stock_Minimo', 'Estado', 'Imagen'];
 const fuente = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRkLMUj45Nln7PnbAZcLIsdHdkBvR88yUdKl_529rXhcnpcp181oW2onU6NS7qoyyl_Fh_ON9YVQY7B/pub?gid=0&single=true&output=csv';
 
@@ -46,6 +50,7 @@ function imagenSegura(valor) {
 }
 
 const normalizar = texto => texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/\(\s+/g, '(');
+export const prefijoCodigo = categoria => normalizar(categoria).slice(0, 3).toUpperCase();
 const aliasCategorias = new Map([
   ['servicio tecnico', categorias[1]],
   ['respuestos', categorias[2]],
@@ -54,19 +59,32 @@ const aliasCategorias = new Map([
 ]);
 const entero = texto => /^\d+$/.test(texto) && Number.isSafeInteger(Number(texto)) ? Number(texto) : null;
 
+const sinCodigoAnterior = texto => texto.replace(/\s*\(\s*c(?:ó|o)d(?:igo)?\.?\s*[:#]?\s*[a-z0-9-]+\s*\)/gi, '').trim();
+
+export function presentarProducto(producto, usarCodigo = negocio.usarCodigoProducto) {
+  if (!usarCodigo) return { ...producto, codigoVisible: producto.id };
+  const codigo = producto.codigoProducto ?? '';
+  return {
+    ...producto,
+    nombre: sinCodigoAnterior(producto.nombre) || producto.nombre,
+    descripcion: sinCodigoAnterior(producto.descripcion),
+    codigoVisible: codigoProductoValido(codigo) && codigo.startsWith(prefijoCodigo(producto.grupo) + '-') ? codigo : '',
+  };
+}
+
 export function interpretarCatalogo(csv) {
   const [encabezado = [], ...filas] = leerCSV(csv);
   const indices = columnas.map(columna => encabezado.findIndex(celda => normalizar(celda) === normalizar(columna)));
   if (indices.includes(-1)) throw new Error('Columnas de catálogo incompletas');
+  const indiceCodigo = encabezado.findIndex(celda => normalizar(celda) === normalizar(encabezadoCodigo));
   const productos = new Map();
   for (const fila of filas) {
-    const [id, categoria, nombre, descripcion, precio, stock, minimo, estado, imagen] = indices.map(i => fila[i] ?? '');
+    const [id, categoria, nombre, descripcion, precio, stock, , estado, imagen] = indices.map(i => fila[i] ?? '');
     const categoriaNormalizada = normalizar(categoria);
     const grupo = aliasCategorias.get(categoriaNormalizada) ||
       categorias.slice(1).find(opcion => normalizar(opcion) === categoriaNormalizada);
     if (!id || !nombre || !grupo || productos.has(id)) continue;
     const unidades = entero(stock);
-    const minimoStock = entero(minimo);
     const precioLimpio = precio.replace(/^\$\s*/, '');
     const valor = entero(/^\d{1,3}(?:\.\d{3})+$/.test(precioLimpio) ? precioLimpio.replaceAll('.', '') : precioLimpio);
     const estadoNormalizado = normalizar(estado);
@@ -74,10 +92,10 @@ export function interpretarCatalogo(csv) {
       : estadoNormalizado === 'a pedido' || grupo === categorias[5] ? 'A pedido'
       : unidades === 0 && grupo !== categorias[1] ? 'Agotado' : 'Disponible';
     productos.set(id, {
-      id, grupo, nombre, descripcion, precio: valor || null, imagen: imagenSegura(imagen),
+      id, grupo, nombre, descripcion, codigoProducto: fila[indiceCodigo] ?? '', precio: valor || null, imagen: imagenSegura(imagen),
       disponibilidad, unidades: grupo === categorias[1] || disponibilidad === 'A pedido' ? null : unidades,
       bajoStock: disponibilidad === 'Disponible' && grupo !== categorias[1] &&
-        unidades !== null && minimoStock !== null && unidades <= minimoStock,
+        unidades > 0 && unidades <= negocio.umbralUltimasUnidades,
     });
   }
   return [...productos.values()];

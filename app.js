@@ -1,4 +1,4 @@
-import { cargarCatalogo, categorias, urlHttps } from './catalogo.js';
+import { cargarCatalogo, categorias, presentarProducto, urlHttps } from './catalogo.js';
 import { negocio } from './config.js';
 
 const porId = id => document.getElementById(id);
@@ -9,6 +9,7 @@ const claveSeleccion = 'colipi-cotizacion';
 const fichasPorBloque = 6;
 const limiteCantidad = producto => Math.min(producto.disponibilidad === 'Agotado' ? 999 : producto.unidades ?? 999, 999);
 const precioUnitario = producto => producto.precio === null ? 'A consultar' : formato(producto.precio);
+const nombreConCodigo = producto => producto.nombre + (producto.codigoVisible ? ' · ' + producto.codigoVisible : '');
 let productos = [];
 let filtro = categorias[0];
 let paginaCatalogo = 0;
@@ -72,7 +73,7 @@ function mostrarCotizador() {
     if (subtotal === null) pendientes++;
     else total += subtotal;
     const importe = subtotal === null ? 'A consultar' : formato(subtotal);
-    lineas.push(producto.id + ' · ' + producto.nombre + ' × ' + cantidad + ' · Precio unitario ' +
+    lineas.push(nombreConCodigo(producto) + ' × ' + cantidad + ' · Precio unitario ' +
       precioUnitario(producto) + ' · Subtotal ' + importe + ' · ' + producto.disponibilidad);
     const fila = crear('div', '', 'fila-cotizador');
     const controles = crear('div', '', 'controles');
@@ -88,7 +89,8 @@ function mostrarCotizador() {
     mas.disabled = cantidad >= limiteCantidad(producto);
     controles.append(menos, crear('span', String(cantidad)), mas, quitar);
     const detalle = crear('div', '', 'detalle-cotizador');
-    detalle.append(crear('small', producto.id + ' · ' + producto.disponibilidad), crear('strong', producto.nombre),
+    const referencias = [producto.codigoVisible, producto.disponibilidad].filter(Boolean).join(' · ');
+    detalle.append(crear('small', referencias), crear('strong', producto.nombre),
       crear('small', 'Precio unitario ' + precioUnitario(producto)));
     fila.append(detalle, controles, crear('strong', 'Subtotal ' + importe));
     lista.append(fila);
@@ -149,9 +151,12 @@ function tarjeta(producto) {
   const cuerpo = crear('div', '', 'tarjeta-interior');
   const etiqueta = crear('span', producto.disponibilidad, 'estado');
   etiqueta.dataset.estado = producto.disponibilidad;
-  cuerpo.append(etiqueta, crear('h3', producto.nombre));
+  const estados = crear('div', '', 'tarjeta-estados');
+  estados.append(etiqueta);
+  if (producto.bajoStock) estados.append(crear('span', 'Últimas unidades', 'estado-ultimas'));
+  cuerpo.append(estados, crear('h3', producto.nombre));
+  if (negocio.usarCodigoProducto && producto.codigoVisible) cuerpo.append(crear('small', producto.codigoVisible, 'codigo-producto'));
   if (producto.descripcion) cuerpo.append(crear('p', producto.descripcion, 'descripcion'));
-  if (producto.bajoStock) cuerpo.append(crear('small', 'Disponibilidad limitada'));
   const pie = crear('div', '', 'tarjeta-pie');
   pie.append(crear('strong', precioUnitario(producto)));
   pie.append(botonAgregar(producto));
@@ -164,7 +169,7 @@ const claveBusqueda = texto => texto.normalize('NFD').replace(/\p{Diacritic}/gu,
 function filtrarCatalogo() {
   const busqueda = claveBusqueda(porId('buscar').value.trim());
   const visibles = productos.filter(producto => (filtro === categorias[0] || producto.grupo === filtro) &&
-    claveBusqueda([producto.id, producto.nombre, producto.descripcion].join(' ')).includes(busqueda));
+    claveBusqueda([producto.codigoVisible, producto.nombre, producto.descripcion].join(' ')).includes(busqueda));
   return visibles;
 }
 
@@ -193,7 +198,7 @@ async function actualizarCatalogo() {
   estadoCarga = 'Cargando catálogo…';
   mostrarCatalogo();
   try {
-    productos = await cargarCatalogo();
+    productos = (await cargarCatalogo()).map(producto => presentarProducto(producto));
     estadoCarga = '';
     seleccion = new Map(productos.filter(producto => seleccion.has(producto.id))
       .map(producto => [producto.id, Math.min(seleccion.get(producto.id), limiteCantidad(producto))]));
@@ -274,6 +279,7 @@ function mostrarBrother(modelos) {
     texto.append(crear('p', modelo ? modelo.disponibilidad : 'Demostración · Datos ficticios', 'revista-etiqueta'),
       crear('h4', nombre));
     if (modelo) {
+      if (negocio.usarCodigoProducto && modelo.codigoVisible) texto.append(crear('small', modelo.codigoVisible, 'codigo-producto'));
       if (modelo.descripcion) texto.append(crear('p', modelo.descripcion));
       texto.append(crear('strong', precioUnitario(modelo)), botonAgregar(modelo));
     } else {
@@ -302,7 +308,7 @@ function mostrarBrother(modelos) {
   porId('brother-anterior').disabled = paginaBrother === 0;
   porId('brother-siguiente').disabled = paginaBrother === total - 1;
   porId('consultar-brother').href = whatsapp(negocio.telefonos[0],
-    modelo ? 'Hola, quiero consultar por ' + modelo.nombre + ' (' + modelo.id + ').' : consultaBrother);
+    modelo ? 'Hola, quiero consultar por ' + nombreConCodigo(modelo) + '.' : consultaBrother);
 }
 
 for (const [id, paso] of [['brother-anterior', -1], ['brother-siguiente', 1]]) {

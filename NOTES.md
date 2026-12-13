@@ -67,3 +67,43 @@ La demostración ahora tiene cinco páginas, una portada y cuatro fichas fictici
 La primera vista previa aprobada conserva la navegación vertical. La cabecera distribuye logo, menú, búsqueda y carrito en áreas de grilla y usa un fondo carbón azulado translúcido con remate degradado al desplazarse. El filtro visual del logo conserva el archivo original. El hero se funde con el fondo claro del catálogo y la galería agrupa las cuatro fotos con sus lupas. El pie retoma el tono de la cabecera y enlaza el crédito de LGF Soluciones.com.
 
 La ampliación incorpora 26 fotos locales, de `col-28.jpeg` a `col-53.jpeg`, con los correlativos del CSV tras quitar el producto duplicado. La versión `colipi-v20` invalida la caché anterior para que los nombres renumerados carguen sus fotos actuales.
+
+## Panel privado de edición
+
+`panel/` contiene un servidor Node.js independiente de la PWA y la interfaz adaptable de Colipi. La demostración local usa 53 fichas ficticias y guarda cambios en memoria. El adaptador de Sheets exige la pestaña `Catalogo` con `gid=0` y los nueve encabezados. Valida los seis campos permitidos, conserva el resto de la fila y entrega los valores a Sheets en modo literal. La configuración privada valida tokens de Cloudflare Access y limita las cuentas autorizadas. La conexión al libro real y el despliegue quedan pendientes hasta probar las credenciales en una copia sin publicar.
+
+### Panel privado en Cloudflare y salida independiente para Pages
+
+Workers Free prepara el panel para un subdominio exclusivo y para Cloudflare Access con Google y una lista de correos autorizados. El Worker verifica la identidad antes de servir el panel, limita sus activos y añade `X-Robots-Tag: noindex` y `private, no-store`. `workers.dev` y las vistas previas quedan desactivados. Un Durable Object serializa las escrituras en Sheets. `node preparar-pages.mjs` genera `.pages-public` con la PWA y sus metadatos públicos, excluyendo el panel. La activación del dominio y la prueba con Sheets requieren la política de Access y las credenciales privadas descritas en `panel/README.md`.
+
+Wrangler validó el paquete y el simulador HTTP devolvió 403 sin sesión para la portada, la API y el logo. `robots.txt` devolvió 200 con `Disallow: /`. Las cuatro respuestas incluyeron `X-Robots-Tag: noindex`. Las ocho pruebas de Node aprobaron con datos sintéticos y la salida pública conservó intactos el HTML, `robots.txt` y el sitemap.
+
+Se confirmó `Catalogo` con `gid=0` y los nueve encabezados en el libro operativo. Se creó en Mi unidad `Catalogo Colipi — copia privada de pruebas del panel`, con ID independiente y sin compartir. Se usará para comprobar el acceso y el guardado de ida y vuelta antes de conectar el libro operativo. Los correos autorizados deben configurarse en Access y como secreto del Worker.
+
+La salida de Pages usa modo de prueba por defecto, con `noindex` en encabezados y HTML, `robots.txt` restrictivo y sin sitemap. La compilación indexable es explícita y exige el dominio canónico definitivo. En las compilaciones de Pages, solo se habilita desde `main`.
+
+Wrangler publicó `colipi-panel-privado` en la cuenta de `lgfsoluciones.com`, versión `a239c8ac-4b53-4845-b176-4702c15c4175`, sin rutas, dominio ni URL de vista previa. El portal de Zero Trust ofreció el plan de $0 al mes, pero su activación exigía autorizar cobros por exceso de cuota. Se dejó la suscripción pendiente y el panel sin una URL pública. La conexión de Google y Sheets también está pendiente.
+
+Se implementó el inicio de sesión directo con Google en Workers, con validación del token de identidad, PKCE y sesión HTTPS limitada a los correos habilitados. Pasaron ocho pruebas, incluidas las de rechazo de una cuenta ajena, verificación de firma, revocación mediante lista y guardado simulado. Wrangler subió el código de Google directo sin dirección pública. Se creó el proyecto separado `servicio-tecnico-colipi` en Google Cloud, se habilitó Sheets API y se registró el perfil de la aplicación OAuth tras la autorización del titular. Se creó `colipi-sheets` sin roles del proyecto. Falta completar las credenciales, activar el dominio y probar el guardado sobre la copia privada.
+
+El subdominio `panel-colipi.lgfsoluciones.com` está activo para prueba privada en la versión `1b960e70-53f8-4b08-81bb-9f6855a7186e`. Las credenciales se cargaron en los secretos de Workers y la cuenta de servicio solo recibió acceso de edición a la copia de pruebas. Se verificó por HTTPS que la portada redirige a Google, la API y el logo bloquean solicitudes anónimas, y las respuestas incluyen `noindex`. Se validó en Edge el ingreso del propietario, la lectura de 52 fichas, un guardado en `COL-01` y su restitución a stock 0, confirmada también en Sheets. Quedan pendientes la revisión del propietario, el pase al libro operativo, el acceso de la clienta y el registro técnico final.
+
+La PWA usa un umbral público de 4 unidades configurable en `config.js` para el aviso «Últimas unidades». Se amplió la foto del editor del panel. Para el código interno de la clienta se propone una tabla privada que se relacione por ID, porque `Catalogo` se publica por CSV. El registro operativo privado documenta accesos, secretos, despliegue y recuperación, y se excluye de Git y de las salidas web.
+
+La caché de la PWA precarga la portada por la raíz de su ámbito. Cloudflare Pages redirige `index.html` hacia esa ruta y reutilizar la respuesta redirigida desde el service worker provocaba un error al navegar. El menú móvil asigna a cada enlace el espacio que requiere su texto.
+
+### Panel conectado al catálogo maestro
+
+El panel usa el maestro con 59 fichas y las fotos `col-54` a `col-60`. El Worker separa el Durable Object por ID de libro para evitar reutilizar la conexión de pruebas. Se ampliaron las excepciones a `B2:B61` y `D2:H61`. Siguen protegidos la estructura, el ID, las imágenes y el Dashboard. El acceso general permanece restringido, con la cuenta de servicio `colipi-sheets` como única editora adicional al propietario. Se verificó el guardado y la restitución del stock mínimo en `Catalogo!G61` antes de enviar la copia de pruebas a la papelera. La edición desde el panel sigue habilitada para la cuenta del propietario.
+
+Para el informe técnico de entrega, usar la sección «Quién inicia sesión y quién escribe en Sheets» del registro operativo privado. Describe el acceso humano con Google, la edición automática del maestro mediante `colipi-sheets`, el alcance de cada identidad y dónde se administran sus credenciales.
+
+### Código de producto en J
+
+`Catalogo!J1` contiene `Codigo_Interno`, con excepción de edición en `J2:J61`. Se migraron 27 códigos de Repuestos como `REP-…` conservando los ceros; se verificó el contenido original de A:I. El panel asigna el prefijo según la categoría, permite buscar por código, y rechaza duplicados. Se probó guardar `BRO-060` en `J61` desde el panel y restituir la celda a vacío. La PWA mantiene A como ID técnico y usa J como único código visible. En Edge se comprobaron los dos enlaces de WhatsApp con una ficha codificada y otra sin código, sin enviar mensajes. El Worker `952e8634-2f6e-4a39-98a4-d5f5df901e3c` autoriza al titular y a la clienta. El ingreso se verificó con la cuenta del titular. La reversión está documentada en `panel/README.md`. El cambio de la PWA se probó localmente.
+
+Las siete pruebas automatizadas pasaron. Edge verificó el recorrido de búsqueda, filtros, paginación, edición, descarte, guardado y actualización tras un conflicto a 320, 390, 768 y 1440 px. Con CPU ralentizada 4×, la carga inicial transfirió aproximadamente 86 kB y la búsqueda tuvo medianas de 2 a 3 ms para actualizar los resultados. El servidor de demostración registró 52 MiB de memoria residente después de 24 lecturas locales. La PWA pública siguió leyendo 52 fichas de su CSV.
+
+### Formato y capacidad del catálogo maestro
+
+El filtro y los colores alternos cubren A1:J111. El formato del catálogo, los colores condicionales de Stock y Estado y el desplegable de Estado se aplican hasta la fila 111. Las filas 62 a 111 quedan disponibles para próximas altas. Las excepciones de edición son B2:B111, D2:H111 y J2:J111. Se compararon los valores y fórmulas antes y después y se verificó que la PWA sigue leyendo 59 fichas del mismo CSV, incluidas las 7 referencias Brother con sus imágenes.

@@ -1,0 +1,7 @@
+/.pages-public/
+/panel/.assets/
+/panel/.wrangler/
+/.wrangler/
+/REGISTRO-OPERATIVO-PRIVADO.md
+.dev.vars*
+.env*

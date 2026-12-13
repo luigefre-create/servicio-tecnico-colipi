@@ -1,11 +1,12 @@
-const VERSION = 'colipi-v20';
-const ARCHIVOS = ['./index.html', './styles.css', './catalogo.js', './config.js', './app.js',
+const VERSION = 'colipi-v25';
+const ARCHIVOS = ['./', './styles.css', './catalogo.js', './config.js', './app.js',
   './manifest.webmanifest', './img/logo.jpeg', './img/local-fachada.jpeg', './img/local-4.jpeg', './img/icono.svg',
   './img/icono-192.png', './img/icono-512.png', './img/logo.png', './img/whatsapp.svg'];
 const SHELL = VERSION + '-shell';
 const IMAGENES = VERSION + '-imagenes';
 const ambito = new URL(self.registration.scope);
-const inicio = new URL('index.html', ambito).href;
+const inicio = ambito.href;
+const rutaIndice = new URL('index.html', ambito).pathname;
 const recursos = new Set(ARCHIVOS.map(archivo => new URL(archivo, ambito).href));
 
 self.addEventListener('install', evento => {
@@ -45,7 +46,7 @@ self.addEventListener('fetch', evento => {
   const peticion = evento.request;
   const url = new URL(peticion.url);
   if (peticion.method !== 'GET' || url.origin !== ambito.origin || !url.pathname.startsWith(ambito.pathname)) return;
-  if (peticion.mode === 'navigate' && (url.pathname === ambito.pathname || url.pathname === new URL(inicio).pathname)) {
+  if (peticion.mode === 'navigate' && (url.pathname === ambito.pathname || url.pathname === rutaIndice)) {
     evento.respondWith(servirInicio(peticion));
   } else if (recursos.has(url.href)) {
     evento.respondWith(caches.open(SHELL).then(async cache => (await cache.match(peticion)) || fetch(peticion)));

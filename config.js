@@ -1,4 +1,6 @@
 export const negocio = {
+  umbralUltimasUnidades: 4,
+  usarCodigoProducto: true,
   urlPublica: '',
   redes: { Facebook: '', Instagram: '' },
   horarios: {
