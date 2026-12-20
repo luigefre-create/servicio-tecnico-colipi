@@ -34,7 +34,7 @@ await rm(dist, { recursive: true, force: true });
 await mkdir(destImages, { recursive: true });
 await Promise.all([
   writeFile(new URL('index.html', dist), preview ? html.replace('</head>', '  <meta name="robots" content="noindex, nofollow, noarchive">\n</head>') : html),
-  writeFile(new URL('404.html', dist), '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Página no encontrada</title><a href="/">Volver a Servicio Técnico Colipi</a></html>'),
+  writeFile(new URL('404.html', dist), '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="color-scheme" content="light only"><meta name="robots" content="noindex"><title>Página no encontrada</title><a href="/">Volver a Servicio Técnico Colipi</a></html>'),
   ...siteFiles.map(name => copyFile(new URL(name, root), new URL(name, dist))),
   ...images.filter(entry => entry.isFile() && entry.name !== 'icono.svg' && (
     (/^(?:col-\d|icono[.-]|local-|logo\.|marca-|portada-brother(?:-ilustraciones)?\.webp$|whatsapp\.)/.test(entry.name)
