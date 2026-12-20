@@ -408,12 +408,11 @@ for (const [dia, horario] of Object.entries(negocio.horarios)) {
   porId('horarios').append(crear('dt', dia), crear('dd', horario || 'Confirmar con el taller'));
 }
 
-for (const [nombre, valor] of Object.entries(negocio.redes)) {
-  const url = urlHttps(valor);
+for (const enlace of porId('redes').querySelectorAll('a')) {
+  const url = urlHttps(negocio.redes[enlace.getAttribute('aria-label')]);
   if (!url) continue;
-  const enlace = crear('a', nombre);
   enlace.href = url;
-  porId('redes').append(enlace);
+  enlace.hidden = false;
   porId('redes').hidden = false;
 }
 
@@ -611,6 +610,63 @@ porId('vaciar-cotizador').addEventListener('click', () => {
   mostrarCotizador();
   porId('cerrar-cotizador').focus();
 });
+function configurarInstalacion() {
+  const boton = porId('instalar');
+  const guia = porId('guia-instalar');
+  const independiente = matchMedia('(display-mode: standalone)');
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(navigator.userAgent);
+  let solicitud;
+  let instalada = false;
+
+  function actualizar() {
+    boton.hidden = instalada || independiente.matches || navigator.standalone === true;
+    if (boton.hidden && guia.open) guia.close();
+  }
+
+  function instrucciones() {
+    porId('guia-iphone').hidden = android;
+    porId('guia-android').hidden = ios;
+    if (!ios && !android) {
+      porId('aviso-instalacion').textContent = 'Si tu navegador ofrece instalar Colipi, busca el icono de instalación en la barra de direcciones. Para instalarla en tu celular, abre la página allí y sigue estos pasos.';
+    }
+    if (!boton.hidden) guia.showModal();
+  }
+
+  window.addEventListener('beforeinstallprompt', evento => {
+    evento.preventDefault();
+    solicitud = evento;
+    actualizar();
+  });
+  window.addEventListener('appinstalled', () => {
+    instalada = true;
+    solicitud = null;
+    actualizar();
+  });
+  independiente.addEventListener('change', actualizar);
+  window.addEventListener('pageshow', actualizar);
+  boton.addEventListener('click', async () => {
+    if (!solicitud) return instrucciones();
+    const evento = solicitud;
+    solicitud = null;
+    boton.disabled = true;
+    try {
+      await evento.prompt();
+      if ((await evento.userChoice).outcome === 'accepted') {
+        instalada = true;
+        actualizar();
+      }
+    } catch {
+      instrucciones();
+    } finally {
+      boton.disabled = false;
+    }
+  });
+  actualizar();
+}
+
+configurarInstalacion();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
   .catch(error => console.warn('No se pudo activar el modo sin conexión', error));
 const cabecera = document.querySelector('.cabecera');

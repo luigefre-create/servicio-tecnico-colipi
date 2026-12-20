@@ -124,6 +124,15 @@ h3 { font-size: 1.15rem; }
 .boton-borde { color: var(--blanco); border-color: var(--blanco); }
 .boton-claro { background: var(--blanco); color: var(--pizarra); border-color: var(--borde); }
 .acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.instalar { background: color-mix(in srgb, var(--azul) 68%, var(--pizarra)); color: var(--blanco); border-color: rgb(255 255 255 / 34%); }
+.instalar svg { color: var(--dorado); }
+.instalar:hover { border-color: var(--dorado); filter: none; }
+#guia-instalar { width: min(100% - 32px, 27rem); inset: 0; margin: auto; border-radius: var(--radio); }
+#guia-instalar h3 { margin-top: 20px; color: var(--azul); font-size: 1.1rem; }
+#guia-instalar ol { padding-left: 1.5rem; }
+#guia-instalar li + li { margin-top: 8px; }
+#guia-instalar li::marker { color: var(--azul); font-weight: 700; }
+#guia-instalar p { font-size: .94rem; color: var(--carbon-azulado); }
 .portada {
   position: relative;
   color: var(--blanco);
@@ -340,12 +349,16 @@ footer::before { content: ''; display: block; height: clamp(32px, 5vw, 56px); ba
 .pie address + p { margin-top: 8px; }
 .pie ul { margin: 0; padding: 0; list-style: none; }
 .pie li + li { margin-top: 4px; }
-.pie li strong, .credito-lgf, #redes a { color: var(--dorado); }
+.pie li strong, .credito-lgf { color: var(--dorado); }
 .credito-lgf { text-decoration: none; }
 .credito-lgf:hover, .credito-lgf:focus-visible { color: var(--blanco); }
-.pie-contactos { display: flex; flex-wrap: wrap; gap: 8px; }
-.pie-contactos .boton { border-color: color-mix(in srgb, var(--blanco) 55%, var(--azul)); }
-#redes { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; }
+.pie-contactos, .pie-acciones { display: flex; flex-wrap: wrap; gap: 8px; max-width: 24rem; }
+.pie-contactos .boton { flex: 1 0 auto; padding-inline: 6px; font-size: .94rem; border-color: color-mix(in srgb, var(--blanco) 55%, var(--azul)); }
+.pie-acciones { margin-top: 12px; align-items: center; }
+.pie-acciones .instalar { flex: 1 0 auto; font-size: .94rem; padding-inline: 8px; }
+#redes { display: flex; gap: 8px; }
+#redes a { display: grid; place-items: center; width: 44px; height: 44px; color: var(--blanco); border: 1px solid rgb(255 255 255 / 32%); border-radius: 12px; }
+#redes a:hover, #redes a:focus-visible { color: var(--dorado); border-color: currentColor; }
 .pie-legal { display: grid; align-items: baseline; gap: 4px 24px; margin-top: 24px; padding-top: 8px; border-top: 1px solid color-mix(in srgb, var(--blanco) 28%, var(--pizarra)); }
 .pie-legal details { border: 0; }
 .pie-legal small { padding-block: 8px; }
