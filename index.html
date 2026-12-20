@@ -74,6 +74,9 @@
             <h3 id="titulo-brother">Catálogo Brother a pedido</h3>
             <a class="boton boton-whatsapp" href="https://wa.me/56961411544" id="consultar-brother">Consultar por WhatsApp</a>
           </div>
+          <label id="indice-brother" hidden>Ir a un modelo
+            <select id="modelo-brother"></select>
+          </label>
           <div id="hoja-brother"></div>
           <nav class="revista-navegacion" aria-label="Hojas del catálogo Brother">
             <button class="boton boton-claro" id="brother-anterior" type="button" aria-controls="hoja-brother">← Anterior</button>
@@ -143,7 +146,9 @@
           <details id="ubicacion" hidden>
             <summary>Ver video de ubicación</summary>
             <p>Recorre la fachada y el interior del local. Busca el letrero amarillo y azul de Servicio Técnico Colipi en Ramón de la Cerda 452, local 2, Limache.</p>
-            <video controls preload="none" playsinline aria-label="Recorrido en video por el taller, sin audio"></video>
+            <video controls muted preload="metadata" playsinline poster="img/local-fachada.jpeg" aria-label="Recorrido en video por el taller, sin audio"></video>
+            <p id="error-video" role="status" hidden>No se pudo cargar el video. <button type="button" class="boton boton-claro" id="reintentar-video">Reintentar</button></p>
+            <p><a id="abrir-video" target="_blank" rel="noopener">Abrir video en otra pestaña</a></p>
           </details>
         </section>
         <section aria-labelledby="titulo-faq">

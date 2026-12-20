@@ -62,6 +62,10 @@ const entero = texto => /^\d+$/.test(texto) && Number.isSafeInteger(Number(texto
 const sinCodigoAnterior = texto => texto.replace(/\s*\(\s*c(?:ó|o)d(?:igo)?\.?\s*[:#]?\s*[a-z0-9-]+\s*\)/gi, '').trim();
 
 export function presentarProducto(producto, usarCodigo = negocio.usarCodigoProducto) {
+  if (producto.grupo === categorias[5] && /^combo máquina de coser$/i.test(producto.nombre)
+      && /^combo máquina de coser [\w-]+ \+ overlock [\w-]+$/i.test(producto.descripcion)) {
+    producto = { ...producto, nombre: producto.descripcion, descripcion: '' };
+  }
   if (!usarCodigo) return { ...producto, codigoVisible: producto.id };
   const codigo = producto.codigoProducto ?? '';
   return {

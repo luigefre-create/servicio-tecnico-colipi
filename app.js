@@ -274,7 +274,7 @@ const claveBusqueda = texto => texto.normalize('NFD').replace(/\p{Diacritic}/gu,
 function filtrarCatalogo() {
   const busqueda = claveBusqueda(porId('buscar').value.trim());
   const visibles = productos.filter(producto => (filtro === categorias[0] || producto.grupo === filtro) &&
-    claveBusqueda([producto.codigoVisible, producto.nombre, producto.descripcion].join(' ')).includes(busqueda));
+    claveBusqueda([producto.grupo, producto.codigoVisible, producto.nombre, producto.descripcion].join(' ')).includes(busqueda));
   return visibles;
 }
 
@@ -291,7 +291,13 @@ function mostrarCatalogo() {
   porId('pagina-anterior').disabled = paginaCatalogo === 0;
   porId('pagina-siguiente').disabled = paginaCatalogo === ultimaPagina;
   porId('brother').hidden = !esBrother;
-  if (esBrother) mostrarBrother(visibles);
+  if (esBrother) {
+    porId('indice-brother').hidden = !visibles.length;
+    porId('modelo-brother').replaceChildren(new Option('Portada (' + visibles.length + ')'),
+      ...visibles.map(p => new Option(p.nombre.replace(/^Combo máquina de coser /i, ''))));
+    if (visibles.length && porId('buscar').value.trim()) paginaBrother = 1;
+    mostrarBrother(visibles);
+  }
   const sinResultados = !visibles.length && (!esBrother || porId('buscar').value.trim());
   const mensaje = estadoCarga || (sinResultados ? 'No encontramos ítems para esta selección.' : '');
   porId('estado-catalogo').textContent = mensaje;
@@ -366,11 +372,17 @@ const muestrasBrother = [
   },
 ];
 
+porId('modelo-brother').addEventListener('change', evento => {
+  paginaBrother = evento.target.selectedIndex;
+  mostrarBrother(filtrarCatalogo());
+});
+
 function mostrarBrother(modelos, paso = 0) {
   const hayModelos = productos.some(producto => producto.grupo === categorias[5]);
   const demostracion = !hayModelos && !estadoCarga && !porId('buscar').value.trim();
   const total = 1 + (demostracion ? muestrasBrother.length : modelos.length);
   paginaBrother = Math.max(0, Math.min(paginaBrother, total - 1));
+  porId('modelo-brother').selectedIndex = paginaBrother;
   const modelo = modelos[paginaBrother - 1];
   const hoja = crear('article', '', 'revista-hoja');
   if (paso) hoja.classList.add(paso > 0 ? 'revista-avance' : 'revista-retroceso');
@@ -383,7 +395,7 @@ function mostrarBrother(modelos, paso = 0) {
       condiciones.append(crear('li', condicion));
     }
     texto.append(
-      crear('h4', 'Como comprar en verde una maquina Brother'),
+      crear('h4', 'Cómo comprar en verde una máquina Brother'),
       crear('p', 'Brother nació en Japón en 1908 como taller de reparación de máquinas de coser. Desde 1936 fabrica equipos industriales para confección, con modelos diseñados para puntadas precisas y acabados consistentes.'),
       condiciones,
     );
@@ -491,8 +503,15 @@ for (const foto of document.querySelectorAll('.galeria .foto-ampliable')) {
 
 const ubicacion = porId('ubicacion');
 ubicacion.hidden = !negocio.videoUbicacion;
+const video = ubicacion.querySelector('video');
+porId('abrir-video').href = negocio.videoUbicacion;
+video.addEventListener('error', () => { porId('error-video').hidden = false; });
+video.addEventListener('loadedmetadata', () => { porId('error-video').hidden = true; });
+porId('reintentar-video').addEventListener('click', () => {
+  porId('error-video').hidden = true;
+  video.load();
+});
 ubicacion.addEventListener('toggle', () => {
-  const video = ubicacion.querySelector('video');
   if (ubicacion.open && negocio.videoUbicacion && !video.getAttribute('src')) video.src = negocio.videoUbicacion;
   if (!ubicacion.open) video.pause();
 });

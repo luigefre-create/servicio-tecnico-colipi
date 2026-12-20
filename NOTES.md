@@ -132,3 +132,42 @@ La ficha de cotización usa el logo existente y las fotos disponibles del catál
 La PWA usa el logo de Colipi en PNG de 192 y 512 px, con una variante adaptable de 512 px que deja margen para los recortes del sistema y un icono de 180 px para la pantalla de inicio de iOS. El manifiesto mantiene `display: standalone` y el service worker precarga los iconos en `colipi-v40`. El paquete de Pages excluye el icono anterior en SVG.
 
 La segunda vista previa ya se compartió con Lorena. La compilación que recibió queda congelada mientras revisa la PWA y confirma su primer ingreso al panel. Después de su aprobación quedan el commit en `dev`, las pruebas de cierre y de instalación en navegador, el push, la publicación con el dominio canónico confirmado y los informes completos de entrega.
+
+### Correcciones locales para Preview 3
+
+- En dev se conservaron los cambios de Preview 2. El CSV entregó 59 fichas, entre ellas siete combos Brother COL-54 a COL-60. Las máquinas individuales no estaban en el maestro. La búsqueda incluye la categoría y el selector abre cada modelo. Los combos se distinguen también en WhatsApp y en el PDF.
+- Se cotejaron 14 fotos y 14 capturas del bloque Brother reenviado por Lorena. El archivo brother-preview.csv contiene resúmenes y precios para revisión, con IDs propuestos COL-61 a COL-74. Solo se incorporan a la configuración de preview. Antes de trasladarlos al maestro, volver a comprobar IDs libres, modelos, precios y fotos y retirar las altas de preview. Confirmar BP2150 (mensaje BP2150 CL, foto BP2150L), la asignación por secuencia de BP1530L y el precio de XB2500. El cotejo interno tmp/brother/cotejo.html y los originales no se publican.
+- Video con portada, reintento y enlace directo. El servidor servir-preview.mjs sirve .pages-public por loopback con rangos HTTP, en 4193 para revisión. Con --aviso usa 4174 y registra solo la primera hora de interacción en memoria y consola. Usar una instancia nueva por enlace, sin interactuar en la validación pública. Caché v42.
+- El primer ingreso de Lorena al panel sigue pendiente de su confirmación. No se abrió túnel ni se cambió el catálogo maestro. Tras aprobación del titular queda preparar el enlace de tres horas con cierre automático y validación HTTPS. Se mantienen los hitos de cierre separados.
+
+### Altas Brother incorporadas al maestro
+
+Se ampliaron las 14 descripciones con las características visibles de las capturas y se incorporaron COL-61 a COL-74 en Catalogo!A62:I75. La columna Imagen contiene rutas relativas a los JPEG originales, como en el resto de la tabla. Se verificaron los valores, la conservación de las filas previas y el CSV publicado. Se retiró la carga auxiliar de preview y se actualizó la caché a v43. No repetir la importación. Las discrepancias de denominación y precio indicadas arriba quedan para edición posterior.
+El maestro entrega 73 fichas válidas. Hay 70 fotos distintas y tres servicios sin foto. COL-24 sigue sin nombre como antes. Las 21 imágenes Brother se decodificaron en Edge. La BP1530L tiene una fuente de 520 × 475 px. No se interpoló. El cotejo con el chat abarcó las 14 máquinas reenviadas y se contrastaron los siete combos locales. No se auditó el historial completo de archivos de WhatsApp. El túnel sigue pendiente de aprobación.
+
+### Preview 3 temporal
+
+El titular aprobó seis horas. Túnel activo desde el 16 de diciembre de 2026 a las 18:19:31 hasta el 17 a las 00:19:31 de Chile continental, con cierre programado del servidor y de cloudflared. El supervisor local tmp/preview3/iniciar.mjs registra en hora.txt solo la primera hora y lanza un aviso en Windows. La vista automática simulada y la carga HTTPS sin interacción no lo consumieron. No confundirlo con el ingreso al panel.
+Se verificaron por HTTPS el encabezado y la meta noindex, el video parcial, las 73 fichas, las 21 imágenes Brother y los 404 de panel, registro y sitemap. Cloudflare antepone un Allow general al robots.txt del origen. Se añadieron y verificaron bloqueos específicos para los buscadores y la raíz. El panel separado redirige al acceso de Google. Pendiente la confirmación de Lorena.
+
+### Preview 3 en el dominio de LGF (sustituye el túnel temporal anterior)
+
+Se reutilizó lgf-preview-colipi con https://preview.lgfsoluciones.com/colipi/entrega-03/ y cierre automático programado desde el 16-12-2026 a las 18:28:31 hasta el 17-12-2026 a las 00:28:31 de Chile continental. El Quick Tunnel quedó cerrado. La configuración de entrega-02 se conservó sin cambios. La ruta anterior y la raíz responden 404. El servidor usa --entrega-03 --aviso, puerto local 5519 y el supervisor tmp/preview3/lgf.mjs. El aviso único guarda solo la hora en tmp/preview3/lgf-hora.txt. HTTPS verificado sin consumirlo, con noindex en encabezado y HTML, robots restrictivo, exclusiones, 73 fichas, 21 fotos Brother y MP4 por rangos. El primer ingreso al panel sigue pendiente de Lorena.
+
+### Pendiente tras la aprobación de la Preview 3 — navegación del catálogo
+
+Observación del titular. Cuando la portada aún ocupa gran parte de la pantalla y los filtros del catálogo quedan junto al borde inferior, al elegir una categoría los resultados cambian fuera de la vista. Al activar cualquiera de los seis filtros, incluido Todos, desplazar la página hasta el inicio de los resultados o la portada de Brother (A Pedido), dejando el destino visible bajo la cabecera fija. Verificar en móvil y escritorio. Mantener la Preview 3 sin cambios hasta su aprobación.
+
+### Pendiente tras la aprobación de la Preview 3 — contacto y redes del pie de página
+
+Reemplazar los enlaces de texto amarillo subrayado de Facebook e Instagram por sus respectivos logotipos enlazados, conservando las URL actuales. Mantener los dos números de WhatsApp como acciones principales. Ajustar proporciones, alineación y espaciado del bloque para que los logos tengan un peso visual equivalente entre sí y secundario frente a WhatsApp. Verificar en móvil y escritorio el contraste, los nombres accesibles, el foco visible y el área táctil de cada enlace.
+
+### Fase 1 — dos hitos locales de preproducción
+
+El titular confirmó la aprobación de Preview 2 y el primer ingreso de la clienta mediante Google. Sigue vigente la Opción 2 con Cloudflare Pages sin dominio propio. Las referencias anteriores a un ingreso pendiente corresponden al historial de revisión.
+
+El hito A, commit 7f284ea y etiqueta anotada preview-2-aprobada, reconstruye la entrega 02 (v40). Los 91 archivos generados coincidieron con el paquete recuperado y su copia independiente. El inventario SHA-256 identifica el paquete estático. El catálogo externo cambia con el tiempo y no forma parte de la etiqueta.
+
+El hito B conserva la evolución posterior (v43), incluido el selector Brother, las mejoras de video y las 14 fotografías COL-61 a COL-74. Se contrastaron con sus originales y el CSV local de la revisión. De 74 filas de datos se interpretan 73 fichas, con 21 Brother, 70 fotos distintas y tres servicios sin foto. COL-24 sigue sin nombre. El hito B no implica una aprobación adicional. Se excluye tmp completo de Git.
+
+Pausa antes de la Fase 2. Pendientes la privacidad de la fuente pública y la auditoría funcional. Para la Fase 3, el validador de preparar-pages.mjs rechaza pages.dev. Revisar esa restricción antes del build. Los dos ajustes visuales y de navegación siguen sin aplicarse.

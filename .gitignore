@@ -5,3 +5,5 @@
 /REGISTRO-OPERATIVO-PRIVADO.md
 .dev.vars*
 .env*
+
+/tmp/

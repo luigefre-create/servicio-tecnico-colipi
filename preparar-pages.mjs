@@ -40,6 +40,12 @@ await Promise.all([
 if (preview) {
   await Promise.all([
     writeFile(new URL('_headers', dist), '/*\n  X-Robots-Tag: noindex, nofollow, noarchive\n'),
-    writeFile(new URL('robots.txt', dist), 'User-agent: *\nDisallow: /\n'),
+    writeFile(new URL('robots.txt', dist), [
+      'User-agent: Googlebot', 'User-agent: Googlebot-Image', 'User-agent: Bingbot',
+      'User-agent: DuckDuckBot', 'User-agent: Applebot', 'User-agent: YandexBot',
+      'User-agent: Baiduspider', 'User-agent: Slurp', 'Disallow: /', '',
+      'User-agent: *', 'Disallow: /$', 'Disallow: /*', 'Disallow: /img/',
+      'Disallow: /index.html', 'Disallow: /', '',
+    ].join('\n')),
   ]);
 }

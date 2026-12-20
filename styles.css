@@ -314,6 +314,20 @@ dd { margin: 0; }
 details { border-bottom: 1px solid var(--borde); }
 summary { cursor: pointer; padding-block: 12px; min-height: 44px; font-weight: 700; }
 details p, video { margin-bottom: 16px; }
+#ubicacion video { width: 100%; aspect-ratio: 16 / 9; background: #111; }
+#abrir-video { color: var(--azul); text-decoration: underline; }
+#modelo-brother {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin: 6px 0 18px;
+  padding: 8px;
+  font: inherit;
+  color: var(--azul);
+  background: white;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+}
 footer {
   --fondo-pie: color-mix(in srgb, var(--carbon-azulado) 87%, var(--gris));
   background: var(--fondo-pie);
