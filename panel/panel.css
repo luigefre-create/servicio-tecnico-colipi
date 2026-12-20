@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light;
+  color-scheme: light only;
   --blue: #0331a2;
   --gold: #faca15;
   --ink: #111827;
@@ -14,7 +14,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; }
+body { margin: 0; color: var(--ink); background-color: inherit; }
 body:has(dialog[open]) { overflow: hidden; }
 h1, h2, p { margin: 0; }
 button, select, input, textarea { font: inherit; color: inherit; }
