@@ -220,3 +220,23 @@ Ejecutar node preparar-seo.mjs, node preparar-pages.mjs --production y node audi
 ## Fase 3 · Acceso a Pages confirmado
 
 Tras renovar la sesión de Wrangler, las consultas del proyecto servicio-tecnico-colipi y de sus despliegues de producción finalizaron correctamente. Se confirmó servicio-tecnico-colipi.pages.dev y la rama main en producción. Queda resuelto el error 10000. Auditoría local repetida con 106 archivos y 16/16 pruebas correctas. El cuarto commit en dev agrupa el lector, la integración con Pages, el SEO y la auditoría. La publicación existente no se modificó. Esperar autorización para integrar en main, enviar cambios y desplegar.
+
+## Fase 3 · Producción verificada
+
+main avanzó sin conflictos hasta cde4447 y origin/main y Cloudflare Pages confirmaron ese mismo commit. Antes del push se cambió la salida de Pages de la raíz a .pages-public y se configuró node preparar-seo.mjs && node preparar-pages.mjs --production && node auditar-pages.mjs. Los pushes a main activan la publicación automática.
+
+HTTPS 200 y SEO coincidente con el paquete. 73 fichas, 21 Brother, 70/70 imágenes. Validación 200, 409 y 400 según entrada. Edge 360 y 1366, filtros, carrito, PDF y dos destinos WhatsApp interceptados. Sin errores de instalabilidad en perfil normal, interfaz offline y recuperación del catálogo en línea. Diez rutas internas 404 en Pages, cinco accesos anónimos a Sheets 401. Panel con acceso autenticado y búsqueda verificados sin guardar cambios, API anónima 403. Pausa antes de Fase 4.
+
+## Controles adicionales para el cierre de Fase 4
+
+Se verificaron manifiesto, iconos, SEO y restricciones de acceso en producción. Quedan pendientes pruebas físicas en Android e iOS y revisar la marca gris incrustada en los cuatro iconos. El maskable cumple la zona segura. Los cuatro alias de despliegue de Pages respondieron con noindex, sin previews de rama exitosas. El túnel antiguo respondió 530. Panel anónimo con noindex y API bloqueada. La compilación preview local fue restrictiva. La auditoría de producción espera sitemap y no sirve para validar una futura rama preview. Guía LGF conservada fuera del repositorio y del paquete público. No se solicitó indexación en este control.
+
+## Fase 4 · Entrega preparada al 20-12-2026
+
+Google verificó la propiedad de prefijo HTTPS mediante una ruta dedicada publicada en f9a4b50. Conservarla al integrar nuevas versiones desde dev. Portada, mapa y catálogo respondieron 200. Sitemap enviado y accesible según la prueba en vivo, pero el informe de Google aún indicó «No se ha podido obtener». El intento de solicitar indexación de la portada fue rechazado por cuota diaria. Reintentar al restablecerse la cuota y verificar por separado el estado real del índice.
+
+Entrega externa al repositorio con 106 archivos del sitio, siete PDF, instrucciones y sumas de integridad. ZIP validado y guía de LGF separada. Acta sin firma, garantía de 30 días corridos desde conformidad propuesta. Pendientes la revisión visual de la marca gris, instalación en Android e iPhone físicos, carga hasta 150–200 productos, conciliación de pagos y boleta. Sin cambios en PNG.
+
+## Instalación de la PWA · dev · 20-12-2026
+
+Botón en el pie, bajo los números de WhatsApp y junto a los iconos SVG de Facebook e Instagram (Simple Icons v13), con solicitud del navegador cuando está disponible y guía por plataforma en los demás casos. Se oculta en modo independiente o al instalarse. Caché local v47. Pruebas en Edge a 320, 360, 390, 768 y 1366 px, eventos de aceptación y cancelación simulados y guía de Safari. Pendiente comprobar instalación real en Android e iPhone. Publicado en Pages con las funciones de main, incluida la verificación de Google. Los 106 archivos coincidieron con producción y el ZIP privado se actualizó en el mismo enlace. Conservar la ruta de Google en futuras integraciones.
