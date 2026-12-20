@@ -12,8 +12,8 @@
   <!-- seo-publico:inicio -->
   <!-- seo-publico:fin -->
   <title>Servicio Técnico Colipi | Máquinas de coser en Limache</title>
-  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="img/icono-192.png">
+  <link rel="icon" href="img/icono-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="img/icono-apple-180.png" sizes="180x180">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js"></script>
@@ -44,7 +44,6 @@
         <span class="solo-lectura">Cotizar. Artículos en la cotización</span>
         <span id="cantidad">0</span>
       </button>
-      <span id="aviso-cotizador" class="solo-lectura" role="status"></span>
     </div>
   </header>
   <main id="contenido">
@@ -141,7 +140,11 @@
           </div>
           <h3>Horarios del taller</h3>
           <dl id="horarios"></dl>
-          <details id="ubicacion"><summary>Ver video de ubicación</summary><video controls preload="none" playsinline aria-label="Video de ubicación del taller"></video></details>
+          <details id="ubicacion" hidden>
+            <summary>Ver video de ubicación</summary>
+            <p>Recorre la fachada y el interior del local. Busca el letrero amarillo y azul de Servicio Técnico Colipi en Ramón de la Cerda 452, local 2, Limache.</p>
+            <video controls preload="none" playsinline aria-label="Recorrido en video por el taller, sin audio"></video>
+          </details>
         </section>
         <section aria-labelledby="titulo-faq">
           <h2 class="titulo-seccion" id="titulo-faq">Preguntas frecuentes</h2>
@@ -178,18 +181,34 @@
         </section>
       </div>
       <div class="pie-legal">
-        <details><summary>Política de privacidad</summary><p>El cotizador guarda tu selección en este dispositivo. Al abrir WhatsApp, tú decides si envías la consulta. El sitio no utiliza cookies de rastreo publicitario.</p></details>
+        <details><summary>Política de privacidad</summary><p>El cotizador guarda tu selección en este dispositivo. Tu nombre y apellido aparecen en el borrador de WhatsApp o en la ficha que decidas guardar, y el sitio no los conserva. Tú decides si envías la consulta al taller. El sitio no utiliza cookies de rastreo publicitario.</p></details>
         <details><summary>Condiciones de servicio y garantía</summary><p>Los importes del cotizador son estimados. Confirma el precio y la disponibilidad con el taller. Las reparaciones tienen 15 días de garantía y los repuestos nuevos, 6 meses.</p></details>
         <small>Identidad digital por <a class="credito-lgf" href="https://lgfsoluciones.com">LGF Soluciones.com</a></small>
       </div>
     </div>
   </footer>
+  <div id="aviso-cotizador" role="status"></div>
   <dialog id="cotizador" aria-labelledby="titulo-cotizador">
-    <div class="cotizador-cabecera"><h2 id="titulo-cotizador">Tu cotización</h2><form method="dialog"><button class="boton boton-claro" type="submit" aria-label="Cerrar cotizador">Cerrar</button></form></div>
+    <div class="cotizador-cabecera"><h2 id="titulo-cotizador">Tu cotización</h2><form method="dialog"><button id="cerrar-cotizador" class="boton boton-claro" type="submit" aria-label="Cerrar cotizador">Cerrar</button></form></div>
     <div id="seleccion"></div>
-    <p id="total" aria-live="polite"></p>
-    <div id="enviar" class="acciones"></div>
+    <div class="cotizador-resumen">
+      <p id="total" aria-live="polite"></p>
+      <button id="vaciar-cotizador" class="boton" type="button" hidden>Vaciar carrito</button>
+    </div>
+    <form id="datos-cotizacion" method="dialog" autocomplete="off" hidden>
+      <p id="ayuda-datos-cotizacion">Tu nombre y apellido se incluirán en la cotización.</p>
+      <div class="cotizador-datos">
+        <label>Nombre <input id="nombre-cotizacion" type="text" maxlength="80" required aria-describedby="ayuda-datos-cotizacion"></label>
+        <label>Apellido <input id="apellido-cotizacion" type="text" maxlength="80" required aria-describedby="ayuda-datos-cotizacion"></label>
+      </div>
+      <div id="enviar" class="acciones"></div>
+      <div class="cotizador-ficha">
+        <button id="guardar-ficha" class="boton boton-claro" type="submit" value="pdf">Guardar ficha en PDF</button>
+        <small>Elige «Guardar como PDF» en la ventana de impresión. Puedes adjuntar la ficha al mensaje de WhatsApp.</small>
+      </div>
+    </form>
   </dialog>
+  <section id="ficha-cotizacion" aria-label="Ficha de cotización"></section>
   <dialog id="visor-foto" aria-labelledby="titulo-foto">
     <div class="visor-cabecera">
       <h2 id="titulo-foto">Foto ampliada</h2>

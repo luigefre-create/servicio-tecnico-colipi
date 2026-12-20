@@ -1,7 +1,9 @@
-const VERSION = 'colipi-v25';
+const VERSION = 'colipi-v40';
 const ARCHIVOS = ['./', './styles.css', './catalogo.js', './config.js', './app.js',
-  './manifest.webmanifest', './img/logo.jpeg', './img/local-fachada.jpeg', './img/local-4.jpeg', './img/icono.svg',
-  './img/icono-192.png', './img/icono-512.png', './img/logo.png', './img/whatsapp.svg'];
+  './manifest.webmanifest', './img/logo.jpeg', './img/local-fachada.jpeg', './img/local-4.jpeg',
+  './img/icono-192.png', './img/icono-512.png', './img/icono-maskable-512.png', './img/icono-apple-180.png',
+  './img/logo.png', './img/whatsapp.svg',
+  './img/portada-brother.webp', './img/portada-brother-ilustraciones.webp'];
 const SHELL = VERSION + '-shell';
 const IMAGENES = VERSION + '-imagenes';
 const ambito = new URL(self.registration.scope);

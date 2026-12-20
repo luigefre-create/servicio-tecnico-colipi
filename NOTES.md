@@ -107,3 +107,28 @@ Las siete pruebas automatizadas pasaron. Edge verificó el recorrido de búsqued
 ### Formato y capacidad del catálogo maestro
 
 El filtro y los colores alternos cubren A1:J111. El formato del catálogo, los colores condicionales de Stock y Estado y el desplegable de Estado se aplican hasta la fila 111. Las filas 62 a 111 quedan disponibles para próximas altas. Las excepciones de edición son B2:B111, D2:H111 y J2:J111. Se compararon los valores y fórmulas antes y después y se verificó que la PWA sigue leyendo 59 fichas del mismo CSV, incluidas las 7 referencias Brother con sus imágenes.
+
+### Preparación de la segunda vista previa
+
+La portada Brother explica cómo recorrer los modelos y consultar las condiciones de compra en verde por WhatsApp. El avance y el retroceso giran la hoja desde bordes opuestos y respetan la preferencia de movimiento reducido. La caché se actualizó a `colipi-v26`.
+
+El paquete de Pages incorpora el video real configurado en `negocio.videoUbicacion`. Se eligió la toma horizontal de 37 segundos para mostrar la fachada y el interior. La copia web conserva la imagen y omite el audio ambiente. Se incorporaron los horarios, Instagram y el enlace directo de Facebook. La portada Brother usa una guía general de consulta mientras el taller confirma sus condiciones de compra en verde. El fondo de la portada se editó a partir de la imagen facilitada por el titular, se optimizó en WebP y se incorporó a la caché `colipi-v27`.
+
+La revisión de la clienta abarca la PWA y su primer ingreso al panel. Después de aprobar ambos, corresponde ejecutar las pruebas unitarias y verificar SEO, seguridad, accesibilidad y el tratamiento real de datos antes del lanzamiento. El dominio canónico sigue pendiente. La documentación de entrega debe registrar las verificaciones ejecutadas y complementar el informe interno ya preparado.
+
+La portada Brother presenta la reseña de la marca y las condiciones informadas por el taller: pago de contado, plazo de entrega de 10 días y garantía de 1 año. El cotizador permite vaciar la selección y actualiza el estado guardado. En la vista previa se comprobó el vaciado y el paso de la portada a la primera ficha. La caché quedó en `colipi-v29`.
+
+Al cotizar por WhatsApp se piden nombre y apellido. Los campos se mantienen en memoria durante la visita y el nombre completo se incorpora al borrador solo al elegir un número oficial. El almacenamiento local sigue guardando únicamente la selección. El borrador presenta cliente, detalle por artículo y total estimado. Los enlaces de WhatsApp usan texto precargado.
+
+La ficha de cotización usa el logo existente y las fotos disponibles del catálogo. Se prepara en el navegador y se guarda como PDF desde el diálogo de impresión. El cliente puede adjuntarla al mensaje de WhatsApp. Incluye nombre, fecha, productos, cantidades, precios, subtotales y total estimado.
+
+### Próximas mejoras o actualizaciones
+
+- **Fase 2 cotizable.** Evaluar el catálogo interactivo de WhatsApp Business con tarjetas de producto y fotos. Levantar la configuración de la cuenta de Colipi, definir qué productos se sincronizan con el catálogo maestro, acordar la operación y cotizar el alcance por separado.
+- **Tercera vista previa, solo si se requiere por una corrección.** Emitir un único aviso de primera visita por enlace, con la hora y sin guardar direcciones IP. Activarlo tras una interacción real en la página, como un clic, un toque o una acción de teclado, para que la vista previa automática de WhatsApp no lo dispare al solicitar la URL. El aviso indica actividad en la vista previa y no confirma la identidad de quien la abrió ni su ingreso al panel.
+
+### Instalación y cierre de la segunda entrega
+
+La PWA usa el logo de Colipi en PNG de 192 y 512 px, con una variante adaptable de 512 px que deja margen para los recortes del sistema y un icono de 180 px para la pantalla de inicio de iOS. El manifiesto mantiene `display: standalone` y el service worker precarga los iconos en `colipi-v40`. El paquete de Pages excluye el icono anterior en SVG.
+
+La segunda vista previa ya se compartió con Lorena. La compilación que recibió queda congelada mientras revisa la PWA y confirma su primer ingreso al panel. Después de su aprobación quedan el commit en `dev`, las pruebas de cierre y de instalación en navegador, el push, la publicación con el dominio canónico confirmado y los informes completos de entrega.

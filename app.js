@@ -16,6 +16,8 @@ let paginaCatalogo = 0;
 let paginaBrother = 0;
 let estadoCarga = 'Cargando catálogo…';
 let seleccion = new Map();
+let temporizadorAviso;
+let detalleMensaje = '';
 
 function crear(etiqueta, texto, clase) {
   const nodo = document.createElement(etiqueta);
@@ -73,8 +75,9 @@ function mostrarCotizador() {
     if (subtotal === null) pendientes++;
     else total += subtotal;
     const importe = subtotal === null ? 'A consultar' : formato(subtotal);
-    lineas.push(nombreConCodigo(producto) + ' × ' + cantidad + ' · Precio unitario ' +
-      precioUnitario(producto) + ' · Subtotal ' + importe + ' · ' + producto.disponibilidad);
+    lineas.push('• ' + nombreConCodigo(producto) + ' × ' + cantidad + '\n' +
+      'Unitario: ' + precioUnitario(producto) + ' · Subtotal: ' + importe + '\n' +
+      'Estado: ' + producto.disponibilidad);
     const fila = crear('div', '', 'fila-cotizador');
     const controles = crear('div', '', 'controles');
     const menos = boton('−', 'boton-claro', () => ajustar(producto, -1));
@@ -96,6 +99,8 @@ function mostrarCotizador() {
     lista.append(fila);
   }
   porId('cantidad').textContent = String(unidades);
+  porId('abrir-cotizador').classList.toggle('con-productos', unidades > 0);
+  porId('vaciar-cotizador').hidden = !lineas.length;
   const resumen = pendientes === lineas.length ? 'Total estimado a consultar'
     : 'Total estimado ' + formato(total) + (pendientes ? ' + ítems a consultar' : '');
   porId('total').textContent = lineas.length ? resumen : 'Agrega productos o servicios desde el catálogo.';
@@ -103,23 +108,123 @@ function mostrarCotizador() {
     const control = [...lista.querySelectorAll('button')].find(elemento => elemento.dataset.control === controlActivo && !elemento.disabled);
     (control || lista.querySelector('button') || porId('cotizador').querySelector('button')).focus();
   }
-  if (!lineas.length) return;
-  const mensaje = ['Hola, Servicio Técnico Colipi. Quiero cotizar:', '', ...lineas, '', resumen].join('\n');
+  const datos = porId('datos-cotizacion');
+  datos.hidden = !lineas.length;
+  detalleMensaje = '';
+  if (!lineas.length) {
+    datos.reset();
+    return;
+  }
+  detalleMensaje = ['*Detalle de la cotización*', lineas.join('\n\n'), '*' + resumen + '*'].join('\n\n');
   negocio.telefonos.forEach(telefono => {
     const etiqueta = telefono.replace(/^(56)(9)(\d{4})(\d{4})$/, '+$1 $2 $3 $4');
-    const enlace = crear('a', etiqueta, 'boton boton-whatsapp');
-    enlace.setAttribute('aria-label', 'Cotizar por WhatsApp al ' + etiqueta);
-    enlace.href = whatsapp(telefono, mensaje);
-    acciones.append(enlace);
+    const enviar = crear('button', etiqueta, 'boton boton-whatsapp');
+    enviar.type = 'submit';
+    enviar.value = telefono;
+    enviar.setAttribute('aria-label', 'Abrir cotización en WhatsApp al ' + etiqueta);
+    acciones.append(enviar);
   });
+}
+
+const datosCotizacion = porId('datos-cotizacion');
+const camposCliente = [porId('nombre-cotizacion'), porId('apellido-cotizacion')];
+for (const campo of camposCliente) {
+  campo.addEventListener('input', () => campo.setCustomValidity(''));
+}
+datosCotizacion.addEventListener('submit', evento => {
+  evento.preventDefault();
+  const destino = evento.submitter?.value;
+  if (!detalleMensaje || (destino !== 'pdf' && !negocio.telefonos.includes(destino))) return;
+  const nombres = camposCliente.map(campo => campo.value.trim().replace(/\s+/g, ' '));
+  const campoVacio = camposCliente[nombres.indexOf('')];
+  if (campoVacio) {
+    campoVacio.setCustomValidity('Completa este campo.');
+    campoVacio.reportValidity();
+    return;
+  }
+  const cliente = nombres.join(' ');
+  if (destino === 'pdf') {
+    imprimirFicha(cliente);
+    return;
+  }
+  const mensaje = ['Hola, Servicio Técnico Colipi. Quisiera solicitar una cotización.',
+    '*Cliente:* ' + cliente, detalleMensaje].join('\n\n');
+  window.location.assign(whatsapp(destino, mensaje));
+});
+
+async function imprimirFicha(cliente) {
+  const ficha = porId('ficha-cotizacion');
+  const guardar = porId('guardar-ficha');
+  guardar.disabled = true;
+  ficha.replaceChildren();
+  const encabezado = crear('header', '', 'ficha-encabezado');
+  const logo = crear('img');
+  logo.alt = 'Servicio Técnico Colipi';
+  logo.src = 'img/logo.png';
+  const datos = crear('div');
+  datos.append(crear('h1', 'Ficha de cotización'),
+    crear('p', 'Cliente: ' + cliente),
+    crear('p', 'Fecha: ' + new Intl.DateTimeFormat('es-CL', { dateStyle: 'long', timeZone: 'America/Santiago' }).format(new Date())));
+  encabezado.append(logo, datos);
+  const lista = crear('ul', '', 'ficha-productos');
+  for (const producto of productos) {
+    const cantidad = seleccion.get(producto.id);
+    if (!cantidad) continue;
+    const fila = crear('li');
+    if (producto.imagen) {
+      const foto = crear('img');
+      foto.alt = '';
+      foto.referrerPolicy = 'no-referrer';
+      foto.src = producto.imagen;
+      fila.append(foto);
+    }
+    const detalle = crear('div');
+    detalle.append(crear('h2', nombreConCodigo(producto)),
+      crear('p', 'Cantidad: ' + cantidad + ' · ' + producto.disponibilidad),
+      crear('p', 'Precio unitario: ' + precioUnitario(producto) + ' · Subtotal: ' +
+        (producto.precio === null ? 'A consultar' : formato(producto.precio * cantidad))));
+    fila.append(detalle);
+    lista.append(fila);
+  }
+  const pie = crear('footer', '', 'ficha-total');
+  pie.append(crear('strong', porId('total').textContent),
+    crear('p', 'Confirma el precio y la disponibilidad con el taller.'));
+  ficha.append(encabezado, lista, pie);
+  const imagenes = [...ficha.querySelectorAll('img')];
+  let espera;
+  await Promise.race([
+    Promise.allSettled(imagenes.map(imagen => imagen.decode())),
+    new Promise(resolver => { espera = setTimeout(resolver, 2500); }),
+  ]);
+  clearTimeout(espera);
+  for (const imagen of imagenes) {
+    if (!imagen.naturalWidth) imagen.remove();
+  }
+  const limpiar = () => {
+    document.body.classList.remove('imprimir-ficha');
+    ficha.replaceChildren();
+    guardar.disabled = false;
+  };
+  if (!porId('cotizador').open) {
+    limpiar();
+    return;
+  }
+  window.addEventListener('afterprint', limpiar, { once: true });
+  document.body.classList.add('imprimir-ficha');
+  window.print();
 }
 
 function botonAgregar(producto) {
   const agregar = boton('Agregar', 'boton-azul', () => {
+    const anterior = seleccion.get(producto.id) || 0;
     ajustar(producto, 1);
-    const cantidad = seleccion.get(producto.id);
-    porId('aviso-cotizador').textContent = producto.nombre + ' · ' + cantidad + ' en la cotización' +
-      (cantidad >= limiteCantidad(producto) ? ' · Cantidad máxima' : '');
+    const cantidad = seleccion.get(producto.id) || 0;
+    const aviso = porId('aviso-cotizador');
+    aviso.textContent = cantidad > anterior
+      ? 'Agregado a tu cotización. ' + producto.nombre + ' · ' + cantidad
+      : 'Cantidad máxima para ' + producto.nombre + '.';
+    clearTimeout(temporizadorAviso);
+    temporizadorAviso = setTimeout(() => { aviso.textContent = ''; }, 4200);
   });
   agregar.setAttribute('aria-label', 'Agregar ' + producto.nombre + ' a la cotización');
   return agregar;
@@ -261,18 +366,27 @@ const muestrasBrother = [
   },
 ];
 
-function mostrarBrother(modelos) {
+function mostrarBrother(modelos, paso = 0) {
   const hayModelos = productos.some(producto => producto.grupo === categorias[5]);
   const demostracion = !hayModelos && !estadoCarga && !porId('buscar').value.trim();
   const total = 1 + (demostracion ? muestrasBrother.length : modelos.length);
   paginaBrother = Math.max(0, Math.min(paginaBrother, total - 1));
   const modelo = modelos[paginaBrother - 1];
   const hoja = crear('article', '', 'revista-hoja');
+  if (paso) hoja.classList.add(paso > 0 ? 'revista-avance' : 'revista-retroceso');
   const texto = crear('div', '', 'revista-texto');
   if (paginaBrother === 0) {
     hoja.classList.add('revista-portada');
-    texto.append(crear('h4', 'Máquinas Brother industriales'),
-      crear('p', 'Consulta modelos, disponibilidad y plazos de entrega con el taller.'));
+    const condiciones = crear('ul', '', 'revista-condiciones');
+    condiciones.setAttribute('role', 'list');
+    for (const condicion of ['Pago de contado', '10 días para entrega', '1 año de garantía']) {
+      condiciones.append(crear('li', condicion));
+    }
+    texto.append(
+      crear('h4', 'Como comprar en verde una maquina Brother'),
+      crear('p', 'Brother nació en Japón en 1908 como taller de reparación de máquinas de coser. Desde 1936 fabrica equipos industriales para confección, con modelos diseñados para puntadas precisas y acabados consistentes.'),
+      condiciones,
+    );
   } else {
     const muestra = demostracion ? muestrasBrother[paginaBrother - 1] : null;
     const nombre = (modelo ?? muestra).nombre;
@@ -303,6 +417,9 @@ function mostrarBrother(modelos) {
     }
   }
   hoja.append(texto);
+  if (paginaBrother === 0) {
+    hoja.append(crear('p', 'Pasa las hojas, elige un modelo y consulta por WhatsApp su precio y disponibilidad.', 'revista-instruccion'));
+  }
   porId('hoja-brother').replaceChildren(hoja);
   porId('progreso-brother').textContent = 'Página ' + (paginaBrother + 1) + ' de ' + total;
   porId('brother-anterior').disabled = paginaBrother === 0;
@@ -314,7 +431,7 @@ function mostrarBrother(modelos) {
 for (const [id, paso] of [['brother-anterior', -1], ['brother-siguiente', 1]]) {
   porId(id).addEventListener('click', () => {
     paginaBrother += paso;
-    mostrarBrother(filtrarCatalogo());
+    mostrarBrother(filtrarCatalogo(), paso);
     if (porId(id).disabled) porId(paso > 0 ? 'brother-anterior' : 'brother-siguiente').focus({ preventScroll: true });
     const hoja = porId('hoja-brother');
     if (hoja.getBoundingClientRect().top < document.querySelector('.cabecera').offsetHeight) {
@@ -373,9 +490,10 @@ for (const foto of document.querySelectorAll('.galeria .foto-ampliable')) {
 }
 
 const ubicacion = porId('ubicacion');
+ubicacion.hidden = !negocio.videoUbicacion;
 ubicacion.addEventListener('toggle', () => {
   const video = ubicacion.querySelector('video');
-  if (ubicacion.open && !video.getAttribute('src')) video.src = 'img/ubicacion-zoom.mp4';
+  if (ubicacion.open && negocio.videoUbicacion && !video.getAttribute('src')) video.src = negocio.videoUbicacion;
   if (!ubicacion.open) video.pause();
 });
 porId('buscar').addEventListener('input', () => {
@@ -395,6 +513,12 @@ porId('reintentar').addEventListener('click', actualizarCatalogo);
 porId('abrir-cotizador').addEventListener('click', () => {
   mostrarCotizador();
   porId('cotizador').showModal();
+});
+porId('vaciar-cotizador').addEventListener('click', () => {
+  seleccion.clear();
+  guardarSeleccion();
+  mostrarCotizador();
+  porId('cerrar-cotizador').focus();
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
   .catch(error => console.warn('No se pudo activar el modo sin conexión', error));

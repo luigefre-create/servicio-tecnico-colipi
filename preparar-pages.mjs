@@ -29,8 +29,11 @@ await mkdir(destImages, { recursive: true });
 await Promise.all([
   writeFile(new URL('index.html', dist), preview ? html.replace('</head>', '  <meta name="robots" content="noindex, nofollow, noarchive">\n</head>') : html),
   ...siteFiles.map(name => copyFile(new URL(name, root), new URL(name, dist))),
-  ...images.filter(entry => entry.isFile() && /^(?:col-\d|icono[.-]|local-|logo\.|marca-|ubicacion-zoom\.|whatsapp\.)/.test(entry.name)
-    && /\.(?:avif|gif|jpeg|jpg|mp4|png|svg|webp)$/i.test(entry.name))
+  ...images.filter(entry => entry.isFile() && entry.name !== 'icono.svg' && (
+    (/^(?:col-\d|icono[.-]|local-|logo\.|marca-|portada-brother(?:-ilustraciones)?\.webp$|whatsapp\.)/.test(entry.name)
+      && /\.(?:avif|gif|jpeg|jpg|png|svg|webp)$/i.test(entry.name))
+    || (/\.(?:mp4|webm)$/i.test(entry.name) && negocio.videoUbicacion === 'img/' + entry.name)
+  ))
     .map(({ name }) => copyFile(new URL(name, sourceImages), new URL(name, destImages))),
 ]);
 
