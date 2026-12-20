@@ -1,0 +1,7 @@
+name = "servicio-tecnico-colipi"
+pages_build_output_dir = "./.pages-public"
+compatibility_date = "2025-09-01"
+
+[[services]]
+binding = "LECTOR"
+service = "colipi-catalogo"

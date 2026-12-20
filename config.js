@@ -1,7 +1,6 @@
 export const negocio = {
-  umbralUltimasUnidades: 4,
   usarCodigoProducto: true,
-  urlPublica: '',
+  urlPublica: 'https://servicio-tecnico-colipi.pages.dev/',
   videoUbicacion: 'img/ubicacion-taller.mp4',
   redes: {
     Facebook: 'https://www.facebook.com/profile.php?id=61574206340339',

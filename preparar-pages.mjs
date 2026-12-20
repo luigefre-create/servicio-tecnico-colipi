@@ -17,17 +17,24 @@ const html = await readFile(new URL('index.html', root), 'utf8');
 if (!preview) {
   const canonical = URL.parse(negocio.urlPublica);
   if (!canonical || canonical.protocol !== 'https:' || canonical.pathname !== '/' || canonical.search || canonical.hash ||
-      /(?:^|\.)(?:pages\.dev|workers\.dev|localhost)$/.test(canonical.hostname) ||
+      canonical.href !== negocio.urlPublica || canonical.username || canonical.password || canonical.port ||
+      !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.pages\.dev$/.test(canonical.hostname) ||
+      /noindex/i.test(html) ||
       !html.includes(`<link rel="canonical" href="${canonical.href}">`)) {
     throw new Error('Define el dominio público definitivo y ejecuta preparar-seo.mjs antes de compilar para producción.');
   }
   siteFiles.push('robots.txt', 'sitemap.xml');
+  const config = await readFile(new URL('wrangler.toml', root), 'utf8');
+  if (!config.includes(`name = "${canonical.hostname.split('.')[0]}"`)) {
+    throw new Error('La dirección pública debe coincidir con el proyecto Pages.');
+  }
 }
 
 await rm(dist, { recursive: true, force: true });
 await mkdir(destImages, { recursive: true });
 await Promise.all([
   writeFile(new URL('index.html', dist), preview ? html.replace('</head>', '  <meta name="robots" content="noindex, nofollow, noarchive">\n</head>') : html),
+  writeFile(new URL('404.html', dist), '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Página no encontrada</title><a href="/">Volver a Servicio Técnico Colipi</a></html>'),
   ...siteFiles.map(name => copyFile(new URL(name, root), new URL(name, dist))),
   ...images.filter(entry => entry.isFile() && entry.name !== 'icono.svg' && (
     (/^(?:col-\d|icono[.-]|local-|logo\.|marca-|portada-brother(?:-ilustraciones)?\.webp$|whatsapp\.)/.test(entry.name)

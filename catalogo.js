@@ -1,4 +1,4 @@
-import { negocio } from './config.js';
+const umbralUltimasUnidades = 4;
 import { categorias, leerCSV, imagenSegura, normalizar } from './catalogo-publico.js';
 export * from './catalogo-publico.js';
 
@@ -36,7 +36,7 @@ export function interpretarCatalogo(csv) {
       id, grupo, nombre, descripcion, codigoProducto: fila[indiceCodigo] ?? '', precio: valor || null, imagen: imagenSegura(imagen),
       disponibilidad, unidades: grupo === categorias[1] || disponibilidad === 'A pedido' ? null : unidades,
       bajoStock: disponibilidad === 'Disponible' && grupo !== categorias[1] &&
-        unidades > 0 && unidades <= negocio.umbralUltimasUnidades,
+        unidades > 0 && unidades <= umbralUltimasUnidades,
     });
   }
   return [...productos.values()];
