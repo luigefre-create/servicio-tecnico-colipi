@@ -1,5 +1,5 @@
-const VERSION = 'colipi-v43';
-const ARCHIVOS = ['./', './styles.css', './catalogo.js', './config.js', './app.js',
+const VERSION = 'colipi-v44';
+const ARCHIVOS = ['./', './styles.css', './catalogo-publico.js', './config.js', './app.js',
   './manifest.webmanifest', './img/logo.jpeg', './img/local-fachada.jpeg', './img/local-4.jpeg',
   './img/icono-192.png', './img/icono-512.png', './img/icono-maskable-512.png', './img/icono-apple-180.png',
   './img/logo.png', './img/whatsapp.svg',

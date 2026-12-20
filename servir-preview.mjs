@@ -1,6 +1,8 @@
 import http from 'node:http';
 import {createReadStream, statSync, readFileSync} from 'node:fs';
 import {extname} from 'node:path';
+import { atenderCatalogo, lectorPrivado } from './fuente-catalogo.mjs';
+const leer = lectorPrivado(process.env);
 const root = new URL('./.pages-public/', import.meta.url);
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.txt':'text/plain','.webmanifest':'application/manifest+json','.mp4':'video/mp4','.jpeg':'image/jpeg','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
 const aviso = process.argv.includes('--aviso');
@@ -20,6 +22,7 @@ export const server = http.createServer((req,res)=>{
   if (ruta !== '/robots.txt' && !ruta.startsWith(base)) return res.writeHead(404).end();
   const path = ruta === '/robots.txt' ? ruta : '/' + ruta.slice(base.length);
   res.setHeader('Cache-Control','no-store');
+  if (path.startsWith('/api/')) return atenderCatalogo(req, res, path, leer);
   if (aviso && path === '/primera-visita' && req.method === 'POST' && req.headers['sec-fetch-site'] === 'same-origin') {
     if (!hora) {
       hora = new Date().toLocaleTimeString('es-CL',{timeZone:'America/Santiago',hour12:false});

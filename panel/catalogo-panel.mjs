@@ -212,7 +212,7 @@ export function googleStorage({ spreadsheetId, token, request = fetch }) {
   };
 }
 
-export function serviceToken({ email, privateKey, request = fetch }) {
+export function serviceToken({ email, privateKey, request = fetch, soloLectura = false }) {
   if (!email || !privateKey) throw new Error('Configura la cuenta de servicio de Google.');
   let access;
   let expires = 0;
@@ -221,7 +221,7 @@ export function serviceToken({ email, privateKey, request = fetch }) {
   async function refresh() {
     const now = Math.floor(Date.now() / 1000);
     const message = encode({ alg: 'RS256', typ: 'JWT' }) + '.' +
-      encode({ iss: email, scope, aud: tokenUrl, iat: now, exp: now + 3600 });
+      encode({ iss: email, scope: soloLectura ? scope + '.readonly' : scope, aud: tokenUrl, iat: now, exp: now + 3600 });
     const assertion = message + '.' + rsaSign('RSA-SHA256', Buffer.from(message), privateKey).toString('base64url');
     const response = await request(tokenUrl, {
       method: 'POST', signal: fetchSignal(), redirect: 'manual',

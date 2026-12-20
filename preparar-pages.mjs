@@ -6,7 +6,7 @@ const dist = new URL('./.pages-public/', root);
 const sourceImages = new URL('img/', root);
 const destImages = new URL('img/', dist);
 const images = await readdir(sourceImages, { withFileTypes: true });
-const siteFiles = ['styles.css', 'app.js', 'catalogo.js', 'config.js', 'manifest.webmanifest', 'sw.js'];
+const siteFiles = ['styles.css', 'app.js', 'catalogo-publico.js', 'config.js', 'manifest.webmanifest', 'sw.js'];
 const args = process.argv.slice(2);
 if (args.length > 1 || (args.length && !['--preview', '--production'].includes(args[0]))) {
   throw new Error('Usa --preview o --production. La opción predeterminada es --preview.');

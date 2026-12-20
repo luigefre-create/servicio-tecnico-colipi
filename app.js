@@ -1,4 +1,4 @@
-import { cargarCatalogo, categorias, presentarProducto, urlHttps } from './catalogo.js';
+import { cargarCatalogo, categorias, validarCantidades, urlHttps } from './catalogo-publico.js';
 import { negocio } from './config.js';
 
 const porId = id => document.getElementById(id);
@@ -7,7 +7,10 @@ const formato = valor => moneda.format(valor);
 const whatsapp = (telefono, mensaje) => 'https://wa.me/' + telefono + '?text=' + encodeURIComponent(mensaje);
 const claveSeleccion = 'colipi-cotizacion';
 const fichasPorBloque = 6;
-const limiteCantidad = producto => Math.min(producto.disponibilidad === 'Agotado' ? 999 : producto.unidades ?? 999, 999);
+const enLimite = new Set();
+let versionCatalogo;
+let cola = Promise.resolve();
+let revision = 0;
 const precioUnitario = producto => producto.precio === null ? 'A consultar' : formato(producto.precio);
 const nombreConCodigo = producto => producto.nombre + (producto.codigoVisible ? ' · ' + producto.codigoVisible : '');
 let productos = [];
@@ -41,8 +44,44 @@ try {
   seleccion = new Map();
 }
 
+function avisar(mensaje) {
+  const aviso = porId('aviso-cotizador');
+  const estado = porId('estado-cantidades');
+  estado.textContent = mensaje;
+  estado.hidden = !mensaje;
+  aviso.textContent = porId('cotizador').open ? '' : mensaje;
+  clearTimeout(temporizadorAviso);
+  temporizadorAviso = setTimeout(() => { aviso.textContent = ''; }, 4200);
+}
+
 function ajustar(producto, delta) {
-  const cantidad = Math.min(limiteCantidad(producto), (seleccion.get(producto.id) || 0) + delta);
+  if (delta > 0) {
+    const turno = revision;
+    cola = cola.then(async () => {
+      if (turno !== revision) return;
+      const cantidad = (seleccion.get(producto.id) || 0) + 1;
+      const maximo = 'Cantidad máxima para ' + producto.nombre + '.';
+      if (cantidad > 999) return avisar(maximo);
+      const estados = await validarCantidades(new Map([[producto.id, cantidad]]), versionCatalogo);
+      if (turno !== revision) return;
+      if (!estados) return refrescarSeleccion();
+      if (estados[0] === 'excede') {
+        if (enLimite.has(producto.id)) return avisar(maximo);
+        return refrescarSeleccion();
+      }
+      if (estados[0] === 'limite') enLimite.add(producto.id);
+      else enLimite.delete(producto.id);
+      seleccion.set(producto.id, cantidad);
+      guardarSeleccion();
+      mostrarCotizador();
+      avisar('Agregado a tu cotización. ' + producto.nombre + ' · ' + cantidad);
+    }).catch(() => avisar('No se pudo validar la cantidad. Revisa tu conexión e intenta nuevamente.'));
+    return;
+  }
+  revision++;
+  enLimite.delete(producto.id);
+  avisar('');
+  const cantidad = (seleccion.get(producto.id) || 0) + delta;
   if (cantidad > 0) seleccion.set(producto.id, cantidad);
   else seleccion.delete(producto.id);
   guardarSeleccion();
@@ -89,7 +128,7 @@ function mostrarCotizador() {
     menos.setAttribute('aria-label', 'Quitar una unidad de ' + producto.nombre);
     mas.setAttribute('aria-label', 'Agregar una unidad de ' + producto.nombre);
     quitar.setAttribute('aria-label', 'Quitar ' + producto.nombre + ' de la cotización');
-    mas.disabled = cantidad >= limiteCantidad(producto);
+    mas.disabled = enLimite.has(producto.id) || cantidad >= 999;
     controles.append(menos, crear('span', String(cantidad)), mas, quitar);
     const detalle = crear('div', '', 'detalle-cotizador');
     const referencias = [producto.codigoVisible, producto.disponibilidad].filter(Boolean).join(' · ');
@@ -131,7 +170,7 @@ const camposCliente = [porId('nombre-cotizacion'), porId('apellido-cotizacion')]
 for (const campo of camposCliente) {
   campo.addEventListener('input', () => campo.setCustomValidity(''));
 }
-datosCotizacion.addEventListener('submit', evento => {
+datosCotizacion.addEventListener('submit', async evento => {
   evento.preventDefault();
   const destino = evento.submitter?.value;
   if (!detalleMensaje || (destino !== 'pdf' && !negocio.telefonos.includes(destino))) return;
@@ -143,6 +182,19 @@ datosCotizacion.addEventListener('submit', evento => {
     return;
   }
   const cliente = nombres.join(' ');
+  const turno = revision;
+  const pendientes = cola;
+  await pendientes;
+  if (!detalleMensaje || turno !== revision || pendientes !== cola) return;
+  const detalle = detalleMensaje;
+  try {
+    const estados = await validarCantidades(seleccion, versionCatalogo);
+    if (turno !== revision || pendientes !== cola || detalle !== detalleMensaje || !porId('cotizador').open) return;
+    if (!estados || estados.includes('excede')) return refrescarSeleccion();
+  } catch {
+    avisar('No se pudo verificar la cotización. Revisa tu conexión e intenta nuevamente.');
+    return;
+  }
   if (destino === 'pdf') {
     imprimirFicha(cliente);
     return;
@@ -215,17 +267,7 @@ async function imprimirFicha(cliente) {
 }
 
 function botonAgregar(producto) {
-  const agregar = boton('Agregar', 'boton-azul', () => {
-    const anterior = seleccion.get(producto.id) || 0;
-    ajustar(producto, 1);
-    const cantidad = seleccion.get(producto.id) || 0;
-    const aviso = porId('aviso-cotizador');
-    aviso.textContent = cantidad > anterior
-      ? 'Agregado a tu cotización. ' + producto.nombre + ' · ' + cantidad
-      : 'Cantidad máxima para ' + producto.nombre + '.';
-    clearTimeout(temporizadorAviso);
-    temporizadorAviso = setTimeout(() => { aviso.textContent = ''; }, 4200);
-  });
+  const agregar = boton('Agregar', 'boton-azul', () => ajustar(producto, 1));
   agregar.setAttribute('aria-label', 'Agregar ' + producto.nombre + ' a la cotización');
   return agregar;
 }
@@ -304,19 +346,46 @@ function mostrarCatalogo() {
   porId('estado-catalogo').hidden = !mensaje;
 }
 
-async function actualizarCatalogo() {
+async function refrescarSeleccion() {
+  await actualizarCatalogo(true);
+}
+
+async function actualizarCatalogo(revisar = false) {
+  const turno = ++revision;
   porId('reintentar').hidden = true;
   estadoCarga = 'Cargando catálogo…';
   mostrarCatalogo();
   try {
-    productos = (await cargarCatalogo()).map(producto => presentarProducto(producto));
+    const datos = await cargarCatalogo();
+    const restaurada = new Map(datos.productos.filter(p => seleccion.has(p.id)).map(p => [p.id, seleccion.get(p.id)]));
+    let estados = restaurada.size ? await validarCantidades(restaurada, datos.version) : [];
+    if (turno !== revision) return;
+    if (!estados) throw new Error('El catálogo cambió');
+    const reducida = estados.includes('excede');
+    if (reducida) {
+      [...restaurada.keys()].forEach((id, i) => {
+        if (estados[i] === 'excede') restaurada.set(id, 1);
+      });
+      estados = await validarCantidades(restaurada, datos.version);
+      if (turno !== revision) return;
+      if (!estados || estados.includes('excede')) throw new Error('La disponibilidad cambió');
+    }
+    productos = datos.productos;
+    versionCatalogo = datos.version;
     estadoCarga = '';
-    seleccion = new Map(productos.filter(producto => seleccion.has(producto.id))
-      .map(producto => [producto.id, Math.min(seleccion.get(producto.id), limiteCantidad(producto))]));
+    enLimite.clear();
+    [...restaurada.keys()].forEach((id, i) => {
+      if (estados[i] === 'limite') enLimite.add(id);
+    });
+    if (reducida) avisar('Las cantidades que superaban la disponibilidad volvieron a una unidad. Revisa tu selección.');
+    else if (revisar || seleccion.size !== restaurada.size) avisar('Cambió el catálogo. Revisa tu selección antes de continuar.');
+    seleccion = restaurada;
     guardarSeleccion();
     mostrarCotizador();
   } catch {
+    if (turno !== revision) return;
     estadoCarga = 'No pudimos cargar el catálogo. Revisa tu conexión y vuelve a intentarlo.';
+    if (revisar) avisar(estadoCarga);
     porId('reintentar').hidden = false;
   }
   mostrarCatalogo();
@@ -528,12 +597,15 @@ for (const [id, paso] of [['pagina-anterior', -1], ['pagina-siguiente', 1]]) {
     porId('productos').scrollIntoView({ block: 'start' });
   });
 }
-porId('reintentar').addEventListener('click', actualizarCatalogo);
+porId('reintentar').addEventListener('click', () => actualizarCatalogo());
 porId('abrir-cotizador').addEventListener('click', () => {
   mostrarCotizador();
   porId('cotizador').showModal();
 });
 porId('vaciar-cotizador').addEventListener('click', () => {
+  revision++;
+  enLimite.clear();
+  avisar('');
   seleccion.clear();
   guardarSeleccion();
   mostrarCotizador();
